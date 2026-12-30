@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b57">
+<meta name="color-scheme" content="light dark">
+<title>مبادئ الإدارة — اختبار شامل</title>
+<style>
+/* ============ tokens ============ */
+:root{
+  --bg:#eef1f6;
+  --bg-grad:radial-gradient(120% 60% at 50% 0%, #ffffff 0%, #eef1f6 55%, #e6eaf2 100%);
+  --card:#ffffff;
+  --card-2:#f7f9fc;
+  --ink:#111827;
+  --ink-2:#5b6676;
+  --ink-3:#8b95a5;
+  --line:#e3e8f0;
+  --accent:#0b6b57;
+  --accent-2:#12a184;
+  --accent-soft:#e6f4f0;
+  --gold:#c08a2e;
+  --gold-soft:#fbf1dd;
+  --good:#128a5c;
+  --good-soft:#e7f7ef;
+  --bad:#cf3f4c;
+  --bad-soft:#fdecee;
+  --shadow:0 10px 30px rgba(17,24,39,.08), 0 2px 6px rgba(17,24,39,.04);
+  --shadow-sm:0 2px 8px rgba(17,24,39,.06);
+  --r:22px;
+  --r-sm:16px;
+}
+html[data-theme="dark"]{
+  --bg:#0c0f14;
+  --bg-grad:radial-gradient(120% 60% at 50% 0%, #17202b 0%, #0f141b 55%, #0a0d12 100%);
+  --card:#151b23;
+  --card-2:#1b222c;
+  --ink:#eef2f7;
+  --ink-2:#a3aebd;
+  --ink-3:#7c8798;
+  --line:#252e3a;
+  --accent:#22b394;
+  --accent-2:#2fd0ac;
+  --accent-soft:#12302b;
+  --gold:#e0b25f;
+  --gold-soft:#2a2417;
+  --good:#2fbb85;
+  --good-soft:#102a22;
+  --bad:#f0777f;
+  --bad-soft:#2c1619;
+  --shadow:0 14px 34px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3);
+  --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  background-image:var(--bg-grad);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:"SF Arabic","Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  font-size:17px;line-height:1.7;
+  -webkit-text-size-adjust:100%;
+  transition:background-color .35s ease, color .35s ease;
+  overflow-x:hidden;
+}
+.app{max-width:640px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+.screen{display:none}
+.screen.on{display:block;animation:screenIn .42s cubic-bezier(.22,.9,.24,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+
+/* ============ top bar ============ */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;box-shadow:0 6px 16px rgba(11,107,87,.28);
+}
+.brand .logo svg{width:21px;height:21px;stroke:#fff}
+.brand b{font-size:15.5px;display:block;line-height:1.25}
+.brand small{font-size:11.5px;color:var(--ink-3);display:block}
+.spacer{flex:1 1 auto}
+.iconbtn{
+  width:42px;height:42px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;
+  box-shadow:var(--shadow-sm);transition:transform .18s ease, background .25s, border-color .25s;
+}
+.iconbtn:active{transform:scale(.93)}
+.iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] .sun{display:none}
+html[data-theme="light"] .moon{display:none}
+
+/* ============ hero ============ */
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;padding:26px 22px 22px;margin-top:6px;
+  background:linear-gradient(155deg,#0a5f4e 0%,#0f7f66 52%,#0b4f42 100%);
+  color:#fff;box-shadow:0 18px 40px rgba(10,80,66,.28);
+  isolation:isolate;
+}
+.hero:before{
+  content:"";position:absolute;inset:auto -40% -70% -40%;height:150px;
+  background:radial-gradient(closest-side, rgba(255,255,255,.22), transparent);
+}
+.hero .ring-deco{
+  position:absolute;left:-40px;top:-50px;width:170px;height:170px;border-radius:50%;
+  border:18px solid rgba(255,255,255,.09);
+}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);
+  padding:5px 11px;border-radius:999px;margin-bottom:13px;color:#d9f0e9;
+}
+.hero .eyebrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.hero h1{font-size:clamp(23px,6.4vw,29px);line-height:1.35;margin:0 0 8px;font-weight:800;letter-spacing:-.2px}
+.hero .by{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfeadf;margin-top:14px}
+.hero .by i{width:26px;height:1px;background:var(--gold);display:inline-block}
+.hero .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.hero .chip{
+  font-size:12px;padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#e7f6f0;
+}
+
+/* ============ CTA ============ */
+.cta{
+  display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;
+  padding:17px 18px;border:none;border-radius:var(--r);cursor:pointer;
+  background:linear-gradient(145deg,var(--accent),var(--accent-2));color:#fff;
+  font-family:inherit;text-align:right;box-shadow:0 12px 26px rgba(11,107,87,.26);
+  transition:transform .16s ease, box-shadow .2s ease;
+}
+.cta:active{transform:scale(.98)}
+.cta .ic{width:44px;height:44px;flex:0 0 auto;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.cta .ic svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cta .txt{flex:1 1 auto;min-width:0}
+.cta .txt b{display:block;font-size:16.5px;font-weight:800}
+.cta .txt span{display:block;font-size:12.5px;color:#d5efe6;margin-top:2px}
+.cta .go{flex:0 0 auto;opacity:.8}
+.cta .go svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ chapters ============ */
+.sec-title{display:flex;align-items:center;gap:9px;margin:26px 2px 12px;font-size:13.5px;color:var(--ink-2);font-weight:700}
+.sec-title i{flex:1 1 auto;height:1px;background:var(--line)}
+.chapters{display:flex;flex-direction:column;gap:10px}
+.chap{
+  display:flex;align-items:center;gap:14px;width:100%;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:14px 15px;cursor:pointer;font-family:inherit;color:inherit;text-align:right;
+  box-shadow:var(--shadow-sm);
+  transition:transform .16s ease, border-color .2s ease, box-shadow .2s ease, background .3s;
+  animation:cardIn .5s cubic-bezier(.22,.9,.24,1) both;
+}
+.chap:active{transform:scale(.985);border-color:var(--accent)}
+.chap .num{
+  width:44px;height:44px;flex:0 0 auto;border-radius:14px;
+  background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-weight:800;font-size:18px;
+  transition:background .25s,color .25s;
+}
+.chap .body{flex:1 1 auto;min-width:0}
+.chap .t{display:block;font-weight:700;font-size:15.5px;line-height:1.4}
+.chap .m{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.chap .m b{color:var(--accent);font-weight:700}
+.chap .go{flex:0 0 auto;color:var(--ink-3)}
+.chap .go svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.foot{font-size:11.5px;color:var(--ink-3);text-align:center;margin:26px 0 0;line-height:1.9}
+
+
+/* ============ exam ============ */
+.exambar{
+  position:sticky;top:0;z-index:30;
+  padding:calc(8px + env(safe-area-inset-top)) 0 10px;margin:0 -16px;padding-right:16px;padding-left:16px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--line);
+}
+.exambar .row{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
+.exambar .ttl{flex:1 1 auto;min-width:0;text-align:center}
+.exambar .ttl b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exambar .ttl small{display:block;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.progress{height:6px;border-radius:99px;background:var(--line);background:color-mix(in srgb, var(--line) 90%, transparent);overflow:hidden;max-width:640px;margin:9px auto 0}
+.progress i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .45s cubic-bezier(.22,.9,.24,1);
+  box-shadow:0 0 12px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+.qwrap{padding-top:14px}
+.qcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px 17px 18px;box-shadow:var(--shadow);
+  animation:qIn .38s cubic-bezier(.22,.9,.24,1) both;
+}
+@keyframes qIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+.qtop{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+}
+.tag svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tag.mc{background:var(--gold-soft);color:var(--gold)}
+.qchap{font-size:11.5px;color:var(--ink-3);margin-inline-start:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+.qtext{font-size:19px;line-height:1.75;font-weight:600;margin:2px 0 18px;letter-spacing:-.1px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;
+  background:var(--card-2);border:1.5px solid var(--line);border-radius:var(--r-sm);
+  padding:14px 14px;font-family:inherit;font-size:16.5px;line-height:1.65;color:var(--ink);
+  text-align:right;cursor:pointer;
+  transition:border-color .18s, background .18s, transform .12s, box-shadow .18s;
+  animation:optIn .4s cubic-bezier(.22,.9,.24,1) both;
+}
+.opt:nth-child(1){animation-delay:.03s}
+.opt:nth-child(2){animation-delay:.07s}
+.opt:nth-child(3){animation-delay:.11s}
+.opt:nth-child(4){animation-delay:.15s}
+@keyframes optIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.opt:active{transform:scale(.988)}
+.opt .k{
+  width:28px;height:28px;flex:0 0 auto;border-radius:9px;background:var(--card);
+  border:1px solid var(--line);color:var(--ink-2);
+  display:grid;place-items:center;font-size:13px;font-weight:800;
+}
+.opt .txt{flex:1 1 auto}
+.opt .mark{width:20px;height:20px;flex:0 0 auto;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s}
+.opt .mark svg{width:20px;height:20px;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.opt.tf{justify-content:center;font-size:17.5px;font-weight:700;padding:16px}
+.opt.tf .k{display:none}
+.opt[disabled]{cursor:default}
+.opt.correct{border-color:var(--good);background:var(--good-soft);animation:pop .38s cubic-bezier(.22,.9,.24,1)}
+.opt.correct .mark{opacity:1;transform:none}
+.opt.correct .mark svg{stroke:var(--good)}
+.opt.correct .k{background:var(--good);color:#fff;border-color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+.opt.wrong .mark{opacity:1;transform:none}
+.opt.wrong .mark svg{stroke:var(--bad)}
+.opt.wrong .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.5}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.022)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}38%{transform:translateX(5px)}58%{transform:translateX(-3px)}78%{transform:translateX(2px)}}
+
+.fb{margin-top:16px;border-radius:var(--r-sm);padding:0 14px;max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .4s cubic-bezier(.22,.9,.24,1), opacity .3s, padding .3s}
+.fb.on{max-height:520px;opacity:1;padding:14px}
+.fb.good{background:var(--good-soft);border:1px solid color-mix(in srgb, var(--good) 30%, transparent)}
+.fb.bad{background:var(--bad-soft);border:1px solid color-mix(in srgb, var(--bad) 30%, transparent)}
+.fb .head{display:flex;align-items:flex-start;gap:8px;font-weight:800;font-size:15px;margin-bottom:6px}
+.fb .head span{min-width:0;flex:1 1 auto;font-weight:600}
+.fb .head b{font-weight:800}
+.fb .head svg{width:19px;height:19px;flex:0 0 auto;margin-top:2px;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fb.good .head{color:var(--good)}
+.fb.bad .head{color:var(--bad)}
+.fb .exp{font-size:15px;line-height:1.8;color:var(--ink)}
+.fb .pg{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11.5px;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.fb .pg svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+
+.nextbar{
+  position:sticky;bottom:0;z-index:25;margin:18px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:var(--bg);
+  background:linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, transparent) 55%, transparent);
+}
+.next{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  padding:16px;border:none;border-radius:18px;cursor:pointer;font-family:inherit;
+  font-size:16.5px;font-weight:800;color:#fff;
+  background:linear-gradient(145deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 24px rgba(11,107,87,.3);
+  transition:transform .16s ease, opacity .2s;
+}
+.next:active{transform:scale(.985)}
+.next[hidden]{display:none}
+.next svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ result ============ */
+.rescard{
+  background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px 18px 20px;
+  margin-top:14px;text-align:center;box-shadow:var(--shadow);
+  animation:qIn .45s cubic-bezier(.22,.9,.24,1) both;
+}
+.exname{margin:0 0 10px;font-size:12.5px;color:var(--ink-3);text-align:center}
+.ring{position:relative;width:168px;height:168px;margin:4px auto 6px}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--line);stroke:color-mix(in srgb, var(--line) 80%, transparent)}
+.ring .arc{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.22,.9,.24,1)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font-size:38px;font-weight:800;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.ring .val span{font-size:12px;color:var(--ink-3);margin-top:6px}
+.rescard h2{font-size:19px;margin:12px 0 4px;font-weight:800}
+.rescard .sub{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.7}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  padding:5px 11px;border-radius:999px;margin-bottom:4px}
+.badge svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2}
+.badge.hi{background:var(--good-soft);color:var(--good)}
+.badge.mid{background:var(--gold-soft);color:var(--gold)}
+.badge.lo{background:var(--bad-soft);color:var(--bad)}
+
+.breakdown{margin-top:18px}
+.breakdown h3{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink-2);font-weight:700;margin:0 2px 10px}
+.breakdown h3 i{flex:1 1 auto;height:1px;background:var(--line)}
+.brow{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:9px;box-shadow:var(--shadow-sm)}
+.brow .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14.5px}
+.brow .nm{font-weight:700;line-height:1.5}
+.brow .sc{font-size:13px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.brow .track{height:7px;background:var(--line);background:color-mix(in srgb, var(--line) 80%, transparent);border-radius:99px;margin-top:9px;overflow:hidden}
+.brow .track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .9s cubic-bezier(.22,.9,.24,1)}
+.brow.low .track i{background:linear-gradient(90deg,var(--gold),#e0b25f)}
+.brow.bad .track i{background:linear-gradient(90deg,var(--bad),#f0777f)}
+.brow.total{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 25%, transparent)}
+.brow.total .nm{font-weight:800;color:var(--accent)}
+
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:15px;border-radius:18px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;
+  border:1.5px solid transparent;transition:transform .15s ease, background .2s;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(145deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(11,107,87,.26)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-sm)}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.btn[hidden]{display:none}
+
+@media (max-width:380px){
+  body{font-size:16px}
+  .qtext{font-size:17.5px}
+  .hero{padding:22px 17px 18px}
+  .ring{width:148px;height:148px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+
+html[data-theme="dark"] .cta,
+html[data-theme="dark"] .next,
+html[data-theme="dark"] .btn.primary{
+  background:linear-gradient(145deg,#0a6350,#12947a);
+  box-shadow:0 10px 24px rgba(0,0,0,.45);
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ======= HOME ======= -->
+  <section id="home" class="screen on">
+    <div class="topbar">
+      <div class="brand">
+        <span class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M9 8h6M9 12h4"/></svg>
+        </span>
+        <div>
+          <b>مبادئ الإدارة</b>
+          <small>اختبار تفاعلي · ٦ فصول</small>
+        </div>
+      </div>
+      <span class="spacer"></span>
+      <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+    </div>
+
+    <div class="hero">
+      <span class="ring-deco"></span>
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.3 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.3 9.4l6.1-.8z"/></svg>
+        ملخص ٢٥ صفحة · ستة فصول
+      </span>
+      <h1>مبادئ الإدارة — اختبار شامل</h1>
+      <div class="by"><i></i> إعداد: هادي هشام</div>
+      <div class="chips">
+        <span class="chip" id="chipQ">٤٣٦ سؤال</span>
+        <span class="chip">صح/خطأ + اختيار من متعدد</span>
+        <span class="chip">شرح لكل إجابة</span>
+      </div>
+    </div>
+
+    <button class="cta" id="btnAll">
+      <span class="ic">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/><path d="M4 19h16"/></svg>
+      </span>
+      <span class="txt">
+        <b>امتحان شامل على الستة فصول</b>
+        <span id="allSub">أسئلة مخلوطة من كل فصل</span>
+      </span>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+    </button>
+
+    <p class="sec-title">أو امتحان فصل فصل <i></i></p>
+    <div class="chapters" id="chapters"></div>
+
+    <p class="foot">كل امتحان مخلوط: صح وخطأ واختيار من متعدد مع بعض.<br>النتيجة في الآخر، ولكل فصل لوحده في الشامل.</p>
+  </section>
+
+  <!-- ======= EXAM ======= -->
+  <section id="exam" class="screen">
+    <div class="exambar">
+      <div class="row">
+        <button class="iconbtn" id="btnBack" aria-label="رجوع">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <div class="ttl"><b id="examTitle"></b><small id="counter"></small></div>
+        <button class="iconbtn" id="btnQuit" aria-label="إنهاء">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="progress"><i id="pbar"></i></div>
+    </div>
+
+    <div class="qwrap">
+      <div class="qcard" id="qcard">
+        <div class="qtop">
+          <span class="tag" id="tag"></span>
+          <span class="qchap" id="qchap"></span>
+        </div>
+        <p class="qtext" id="qtext"></p>
+        <div class="opts" id="opts"></div>
+        <div class="fb" id="fb">
+          <div class="head" id="fbHead"></div>
+          <div class="exp" id="fbExp"></div>
+          <span class="pg" id="fbPg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nextbar">
+      <button class="next" id="btnNext" hidden>
+        <span id="nextLabel">السؤال التالي</span>
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======= RESULT ======= -->
+  <section id="result" class="screen">
+    <div class="rescard">
+      <p class="exname" id="resExam"></p>
+      <div class="ring">
+        <svg width="168" height="168" viewBox="0 0 168 168">
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#12a184"/><stop offset="100%" stop-color="#0b6b57"/>
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="84" cy="84" r="70" fill="none" stroke-width="13"/>
+          <circle class="arc" id="ringArc" cx="84" cy="84" r="70" fill="none" stroke-width="13"
+                  stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+        </svg>
+        <div class="val"><b id="pct">٠٪</b><span>النتيجة</span></div>
+      </div>
+      <div id="resBadge"></div>
+      <h2 id="resTitle"></h2>
+      <p class="sub" id="resSub"></p>
+    </div>
+
+    <div class="breakdown">
+      <h3 id="secHead">النتيجة في كل فصل</h3>
+      <div id="brows"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btnWrong">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        <span id="wrongLabel">أعد الأسئلة اللي غلطت فيها</span>
+      </button>
+      <button class="btn ghost" id="btnAgain">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>أعد الامتحان كله</span>
+      </button>
+      <button class="btn ghost" id="btnHome">
+        <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+        <span>رجوع للفصول</span>
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<script id="data">
+window.SUBJECT = {"title": "مبادئ الإدارة — اختبار شامل", "chapters": [{"id": 1, "name": "الفصل الأول: تطور الإدارة", "sections": ["الأصول التاريخية والحضارات القديمة", "النهضة والثورة الصناعية وظهور علم الإدارة", "المدرسة الكلاسيكية: الإدارة العلمية", "المدرسة الكلاسيكية: فايول والبريوقراطية", "المدرسة السلوكية", "المدرسة الكمية", "المدرسة الحديثة"], "questions": [{"t": "tf", "s": 2, "q": "الإدارة العلمية والوظائف الإدارية والبريوقراطية كلها فروع للمدرسة الكلاسيكية.", "a": 0, "e": "نعم، الكلاسيكية تضم هذه الثلاثة.", "p": 5}, {"t": "tf", "s": 2, "q": "تايلور اهتم بالعامل كإنسان له جوانب نفسية وإبداعية.", "a": 1, "e": "خطأ: من انتقادات الإدارة العلمية أنها اعتبرت العامل كآلة وأغفلت الجانب النفسي والإبداع.", "p": 5}, {"t": "tf", "s": 2, "q": "من مبادئ تايلور الأربعة التعاون بين العمال والإدارة.", "a": 0, "e": "نعم، ومعها المنهج العلمي واختيار وتدريب العمال علميًا وتقسيم العمل والمسؤولية.", "p": 5}, {"t": "tf", "s": 3, "q": "الوظائف الإدارية عند فايول خمس وظائف.", "a": 0, "e": "التخطيط والتنظيم والقيادة والتنسيق والرقابة.", "p": 5}, {"t": "tf", "s": 3, "q": "أنشطة المشروع عند فايول أربعة أنشطة.", "a": 1, "e": "خطأ: ستة أنشطة: مالية، فنية، تجارية، إدارية، أمنية، محاسبية.", "p": 5}, {"t": "tf", "s": 3, "q": "السلطة التقليدية مصدرها القوانين واللوائح.", "a": 1, "e": "خطأ: التقليدية مصدرها الأعراف والتقاليد الموروثة، والقوانين أساس السلطة الشرعية.", "p": 5}, {"t": "tf", "s": 4, "q": "ماري باركر فوليت رائدة علم النفس الصناعي.", "a": 1, "e": "خطأ: رائد علم النفس الصناعي مونستربرج، وفوليت صاحبة فكرة الصراع البنّاء.", "p": 6}, {"t": "tf", "s": 4, "q": "هرم الحاجات لماسلو صدر عام ١٩٤٣.", "a": 0, "e": "نعم، ماسلو (١٩٤٣): هرم من ٥ حاجات.", "p": 6}, {"t": "tf", "s": 5, "q": "نموذج كمية الأمر الاقتصادي من أدوات المدرسة الكمية.", "a": 0, "e": "نعم، ومعها البرمجة الخطية والمسار الحرج والمحاكاة.", "p": 6}, {"t": "tf", "s": 6, "q": "منهج النظم يرى أن المنظمة نظام مغلق دائمًا.", "a": 1, "e": "خطأ: النظم قد تكون مغلقة (لا تتفاعل مع البيئة) أو مفتوحة.", "p": 6}, {"t": "tf", "s": 0, "q": "الإدارة ظاهرة جديدة ظهرت أول مرة مع الثورة الصناعية.", "a": 1, "e": "خطأ: الأهرامات وسور الصين العظيم دليل على ممارسة الوظائف الإدارية منذ القدم.", "p": 4}, {"t": "mc", "s": 0, "q": "أول سجلات مكتوبة للمعاملات كانت عند:", "o": ["الرومان", "الكهنة السومريين", "الإغريق"], "a": 1, "e": "السومرية (٣٠٠٠ ق.م): أول سجلات مكتوبة للمعاملات عند الكهنة، وعملات طينية، ووسيط يدوّن السلع.", "p": 4}, {"t": "mc", "s": 0, "q": "قانون حمورابي يتكون من:", "o": ["٢٨٢ قسمًا في ١٢ مادة", "٢٨٢ مادة في ١٢ قسمًا", "١٢ مادة في ٢٨٢ قسمًا"], "a": 1, "e": "٢٨٢ مادة في ١٢ قسمًا: القضاء، السرقة، الجيش، التجارة، الأسعار والأجور، العقود.", "p": 4}, {"t": "tf", "s": 0, "q": "من أقسام قانون حمورابي: القضاء والسرقة والجيش والتجارة والأسعار والأجور والعقود.", "a": 0, "e": "هذه هي الأقسام المذكورة في الملخص لقانون حمورابي.", "p": 4}, {"t": "mc", "s": 0, "q": "تقسيم العمل والتخصص ووحدة الأمر في بناء الأهرامات، وترشيع حور محب لمحاربة الفساد، يرتبطان بـ:", "o": ["الحضارة الرومانية", "الحضارة الفرعونية", "الحضارة الإسلامية"], "a": 1, "e": "الحضارة الفرعونية: بناء الأهرامات بتقسيم العمل والتخصص ووحدة الأمر، وترشيع حور محب لمحاربة الفساد.", "p": 4}, {"t": "mc", "s": 0, "q": "تخزين القمح للسنين العجاف (تخطيط استراتيجي وإدارة مشتريات ومخازن) يرتبط بـ:", "o": ["سيدنا يوسف", "قانون حمورابي", "الإغريق"], "a": 0, "e": "سيدنا يوسف: تخزين القمح للسنين العجاف، وهو تخطيط استراتيجي وإدارة مشتريات ومخازن.", "p": 4}, {"t": "mc", "s": 0, "q": "من رأى أن الإدارة مهارة منفصلة عن المعرفة والخبرة؟", "o": ["أفلاطون", "سقراط", "آدم سميث"], "a": 1, "e": "الإغريق: تقسيم العمل عند أفلاطون، وسقراط رأى الإدارة مهارة منفصلة عن المعرفة والخبرة.", "p": 4}, {"t": "mc", "s": 0, "q": "تقسيم العمل عند الإغريق يرتبط باسم:", "o": ["سقراط", "أفلاطون", "فايول"], "a": 1, "e": "أفلاطون: تقسيم العمل.", "p": 4}, {"t": "mc", "s": 0, "q": "توحيد المقاييس والأوزان والعملات، وتفويض السلطة وتسلسل القيادة، وبيع أسهم الشركات، إسهامات:", "o": ["السومريين", "الفراعنة", "الرومان"], "a": 2, "e": "الرومان: توحيد المقاييس والأوزان والعملات، تفويض السلطة وتسلسل القيادة، بيع أسهم الشركات.", "p": 4}, {"t": "mc", "s": 0, "q": "إدارة الزكاة والجباية وتمويل المشروعات من بيت المال وازدهار التجارة، إسهامات:", "o": ["الحضارة الإسلامية", "الحضارة الرومانية", "النهضة الإيطالية"], "a": 0, "e": "الحضارة الإسلامية: إدارة الزكاة والجباية، تمويل المشروعات من بيت المال، ازدهار التجارة.", "p": 4}, {"t": "mc", "s": 1, "q": "الحملات الصليبية (ق ١١ و١٢) كان أثرها الإداري أنها:", "o": ["نقلت التكنولوجيا والثروات إلى أوروبا", "أنشأت أول نقابة عمال", "أوقفت التجارة في أوروبا"], "a": 0, "e": "الحملات الصليبية (ق ١١ و١٢) نقلت التكنولوجيا والثروات إلى أوروبا.", "p": 4}, {"t": "mc", "s": 1, "q": "الشركة متعددة الجنسيات التي ظهرت في النهضة الإيطالية (ق ١٤) هي:", "o": ["باردي الفلورنسية", "شركة بولاريس", "شركة الهند الشرقية"], "a": 0, "e": "النهضة الإيطالية (ق ١٤): تجارة منظمة وبنوك ومسك دفاتر، وظهرت شركة باردي الفلورنسية متعددة الجنسيات.", "p": 4}, {"t": "mc", "s": 1, "q": "آدم سميث في «ثروة الأمم» رأى أن التخصص وتقسيم العمل:", "o": ["خفّض التكلفة وقلّل التدريب وزاد الحاجة للتنسيق", "رفع التكلفة وقلّل الحاجة للتنسيق", "لم يكن له أثر على التكلفة"], "a": 0, "e": "آدم سميث (ثروة الأمم): التخصص وتقسيم العمل خفّض التكلفة، وقلّل التدريب، وزاد الحاجة للتنسيق.", "p": 4}, {"t": "mc", "s": 1, "q": "الثورة الصناعية الأولى (١٧٦٠–١٨٣٠) تميزت بـ:", "o": ["الآلة البخارية والمصانع والإنتاج الكبير وتوحيد القياس", "السكك الحديدية والتلغراف", "الحاسوب والأتمتة"], "a": 0, "e": "الثورة الأولى (١٧٦٠–١٨٣٠): الآلة البخارية، المصانع، الإنتاج الكبير، توحيد القياس. والنسيج أول صناعة.", "p": 4}, {"t": "mc", "s": 1, "q": "أول صناعة قامت عليها الثورة الصناعية الأولى:", "o": ["النسيج", "الحديد", "التعدين"], "a": 0, "e": "الملخص: النسيج أول صناعة.", "p": 4}, {"t": "mc", "s": 1, "q": "الثورة الصناعية الثانية (١٨٦٠–١٩٠٠) تميزت بـ:", "o": ["انتقالها للعالم والسكك الحديدية والتلغراف والشركات العملاقة", "ظهور المصانع لأول مرة", "الآلة البخارية فقط"], "a": 0, "e": "الثورة الثانية (١٨٦٠–١٩٠٠): انتقلت للعالم، السكك الحديدية والتلغراف والشركات العملاقة.", "p": 4}, {"t": "tf", "s": 1, "q": "الثورة الصناعية الأولى بدأت سنة ١٨٦٠.", "a": 1, "e": "خطأ: الأولى ١٧٦٠–١٨٣٠، والثانية ١٨٦٠–١٩٠٠.", "p": 4}, {"t": "mc", "s": 1, "q": "من أسباب ظهور علم الإدارة:", "o": ["انخفاض عدد العمال", "توقف التجارة العالمية", "مشاكل تحفيز العمال وعشوائية الإنتاج وغياب المعايير"], "a": 2, "e": "ظهرت مشاكل تحفيز العمال، وعشوائية الإنتاج، وغياب المعايير، وتعّمّد العمال إبطاء الإنتاج، فنشأت المدارس الإدارية.", "p": 4}, {"t": "tf", "s": 1, "q": "تعمّد العمال إبطاء الإنتاج كان خوفًا من فقد وظائفهم.", "a": 0, "e": "نعم، وهذا أحد أسباب ظهور علم الإدارة.", "p": 4}, {"t": "mc", "s": 2, "q": "المدرسة الكلاسيكية ظهرت في نهاية القرن ١٩ وتضم:", "o": ["النظم والموقفي والاستراتيجي", "هوثورن وماسلو وهيرزبرج", "الإدارة العلمية والوظائف الإدارية والبريوقراطية"], "a": 2, "e": "الكلاسيكية (نهاية ق ١٩): الإدارة العلمية، والوظائف الإدارية، والبريوقراطية.", "p": 5}, {"t": "mc", "s": 2, "q": "أبو الإدارة العلمية هو:", "o": ["فريدريك تايلور (١٨٥٦–١٩١٥)", "ماكس فيبر", "هنري فايول"], "a": 0, "e": "تايلور (١٨٥٦–١٩١٥) أبو الإدارة العلمية.", "p": 5}, {"t": "tf", "s": 2, "q": "هنري فايول هو أبو الإدارة العلمية.", "a": 1, "e": "خطأ: أبو الإدارة العلمية تايلور، وفايول صاحب الوظائف الإدارية.", "p": 5}, {"t": "mc", "s": 2, "q": "من أهم ما قدمه تايلور:", "o": ["دراسة الوقت وتوحيد الأدوات والأجر بالقطعة والتفاضلي", "البريوقراطية", "خرائط جانت"], "a": 0, "e": "تايلور: دراسة الوقت، توحيد الأدوات، الأجر بالقطعة والتفاضلي.", "p": 5}, {"t": "mc", "s": 2, "q": "خرائط جانت (المهام × الزمن) صاحبها:", "o": ["فرانك جيلبرت", "فريدريك تايلور", "هنري جانت (١٨٦١–١٩١٩)"], "a": 2, "e": "هنري جانت (١٨٦١–١٩١٩): خرائط جانت (المهام × الزمن)، ومكافأة من يتجاوز المعدل مع أمان مادي.", "p": 5}, {"t": "tf", "s": 2, "q": "جانت رأى أن اللوم عند التقصير يقع على الإدارة لا على العمال.", "a": 0, "e": "نعم، من أهم ما قدمه جانت: اللوم على الإدارة لا العمال.", "p": 5}, {"t": "mc", "s": 2, "q": "فرانك وليليان جيلبرت اشتهرا بـ:", "o": ["نظرية X و Y", "الأجر بالقطعة", "دراسة الحركة بالتصوير وحذف الحركات الزائدة"], "a": 2, "e": "جيلبرت: دراسة الحركة بالتصوير، حذف الحركات الزائدة، تقسيم الحركة إلى ١٧ نوعًا.", "p": 5}, {"t": "mc", "s": 2, "q": "جيلبرت قسّم الحركة إلى:", "o": ["٧ أنواع", "١٧ نوعًا", "١٤ نوعًا"], "a": 1, "e": "تقسيم الحركة إلى ١٧ نوعًا.", "p": 5}, {"t": "mc", "s": 2, "q": "مبادئ تايلور الأربعة هي:", "o": ["هرم الحاجات، العوامل الصحية، الدوافع", "السلطة التقليدية والكاريزمية والشرعية", "منهج علمي بدل التخمين، اختيار وتدريب العمال علميًا، التعاون بين العمال والإدارة، تقسيم العمل والمسؤولية بينهما", "التخطيط والتنظيم والقيادة والرقابة"], "a": 2, "e": "هذه مبادئ تايلور الأربعة كما في الملخص.", "p": 5}, {"t": "tf", "s": 2, "q": "من انتقادات الإدارة العلمية أنها اعتبرت العامل كآلة وأغفلت الجانب النفسي والإبداع والعمل الجماعي.", "a": 0, "e": "نعم، ومن انتقاداتها أيضًا أنها ركزت على الإنتاج وتجاهلت الاستراتيجية والنقابات.", "p": 5}, {"t": "mc", "s": 2, "q": "من انتقادات الإدارة العلمية أنها:", "o": ["لم تهتم بالإنتاج", "أغفلت دراسة الوقت", "تجاهلت الاستراتيجية والنقابات"], "a": 2, "e": "ليست نظرة شاملة: ركزت على الإنتاج، وتجاهلت الاستراتيجية والنقابات، واعتبرت العامل كآلة.", "p": 5}, {"t": "mc", "s": 3, "q": "الوظائف الإدارية عند فايول هي:", "o": ["الإنتاج والتسويق والتمويل والأفراد", "التخطيط والتنظيم والقيادة والرقابة فقط", "التخطيط والتنظيم والقيادة والتنسيق والرقابة"], "a": 2, "e": "فايول: التخطيط، التنظيم، القيادة، التنسيق، الرقابة (خمس وظائف).", "p": 5}, {"t": "mc", "s": 3, "q": "أنشطة المشروع الستة عند فايول هي:", "o": ["مالية وفنية وتجارية وإدارية وأمنية ومحاسبية", "مالية وفنية وتجارية وإدارية فقط", "إنتاج وتسويق وتمويل وأفراد وبحوث وتطوير"], "a": 0, "e": "ستة أنشطة: مالية، فنية، تجارية، إدارية، أمنية، محاسبية.", "p": 5}, {"t": "mc", "s": 3, "q": "عدد المبادئ التي وضعها فايول:", "o": ["١٢ مبدأ", "٥ مبادئ", "١٤ مبدأ"], "a": 2, "e": "المبادئ الـ١٤: تقسيم العمل، السلطة والمسؤولية، النظام والتأديب، وحدة الأمر، وحدة التوجيه، تغليب الصالح العام، عدالة المكافأة، المركزية، تدرج السلطة، الترتيب، المساواة، استقرار العاملين، المبادرة، روح الجماعة.", "p": 5}, {"t": "tf", "s": 3, "q": "«تغليب الصالح العام» أحد مبادئ فايول الـ١٤.", "a": 0, "e": "نعم، ومعها وحدة الأمر ووحدة التوجيه وعدالة المكافأة والمركزية وتدرج السلطة وغيرها.", "p": 5}, {"t": "mc", "s": 3, "q": "أي مما يلي من مبادئ فايول الـ١٤؟", "o": ["وحدة الهدف", "نطاق الإشراف", "المركزية"], "a": 2, "e": "المركزية من مبادئ فايول. ونطاق الإشراف ووحدة الهدف من مبادئ التنظيم (الفصل الرابع).", "p": 5}, {"t": "mc", "s": 3, "q": "البريوقراطية ترتبط باسم:", "o": ["هنري فايول", "ماكس فيبر", "إلتون مايو"], "a": 1, "e": "البريوقراطية: ماكس فيبر.", "p": 5}, {"t": "tf", "s": 3, "q": "البريوقراطية تعني سلطة المكتب والوظيفة لا سلطة شاغلها.", "a": 0, "e": "نعم، هذا تعريف الملخص للبريوقراطية.", "p": 5}, {"t": "mc", "s": 3, "q": "السلطة التي مصدرها الأعراف والتقاليد الموروثة (رئيس القبيلة) هي:", "o": ["التقليدية", "الكاريزمية", "الشرعية"], "a": 0, "e": "التقليدية: الأعراف والتقاليد الموروثة، مثل رئيس القبيلة.", "p": 5}, {"t": "mc", "s": 3, "q": "السلطة الكاريزمية مصدر مشروعيتها:", "o": ["صفات شخصية استثنائية", "القوانين واللوائح", "الأعراف والتقاليد"], "a": 0, "e": "الكاريزمية: صفات شخصية استثنائية.", "p": 5}, {"t": "mc", "s": 3, "q": "السلطة الشرعية (القانونية) أساسها القوانين واللوائح، وهي أساس:", "o": ["المدرسة السلوكية", "البريوقراطية", "الإدارة العلمية"], "a": 1, "e": "السلطة الشرعية (القانونية) مصدرها القوانين واللوائح، وهي أساس البريوقراطية.", "p": 5}, {"t": "tf", "s": 3, "q": "من خصائص البريوقراطية الولاء للوظيفة لا للأشخاص.", "a": 0, "e": "نعم، ومعها: الوظيفة مسار مهني، شغلها بالمنافسة والكفاءة، قواعد وسجلات مكتوبة، سلطة ومسؤولية هرمية، تخصص دقيق.", "p": 5}, {"t": "mc", "s": 3, "q": "من سلبيات البريوقراطية:", "o": ["إغفال القواعد المكتوبة", "الجمود ومقاومة التغيير والأداء بالحد الأدنى", "غياب التخصص"], "a": 1, "e": "السلبيات: الجمود ومقاومة التغيير، الالتزام الحرفي، إغفال رغبات الأفراد، الأداء بالحد الأدنى، تجنب المسؤولية.", "p": 5}, {"t": "mc", "s": 3, "q": "أي ترتيب صحيح لمستويات الإدارة التي ركز عليها كل رائد؟", "o": ["فايول المباشرة، تايلور الوسطى، فيبر العليا", "تايلور العليا، فيبر المباشرة، فايول الوسطى", "تايلور المباشرة، فيبر الوسطى، فايول العليا"], "a": 2, "e": "تايلور ركز على الإدارة المباشرة، وفيرب على الوسطى، وفايول على العليا.", "p": 5}, {"t": "mc", "s": 3, "q": "سنة وفاة فايول الصحيحة كما ينبّه الملخص:", "o": ["١٨٤١", "١٩١٥", "١٩٢٥"], "a": 2, "e": "الكتاب يذكر ١٩١٥ في موضع و١٨٤١–١٩٢٥ في موضع آخر، والصحيح ١٩٢٥.", "p": 5}, {"t": "mc", "s": 4, "q": "رائد علم النفس الصناعي في المدرسة السلوكية:", "o": ["مايو", "مونستربرج", "سايمون"], "a": 1, "e": "مونستربرج: رائد علم النفس الصناعي.", "p": 6}, {"t": "mc", "s": 4, "q": "من رأت أن الصراع قد يكون بنّاءً ويُحل بالسيطرة أو التسوية أو التكامل؟", "o": ["ماري باركر فوليت", "هيرزبرج", "ماكجريجور"], "a": 0, "e": "ماري باركر فوليت: الصراع قد يكون بنّاءً، ويُحل بالسيطرة أو التسوية أو التكامل.", "p": 6}, {"t": "mc", "s": 4, "q": "تجارب هوثورن (مايو) أبرزت أن:", "o": ["العلاقات والجماعات غير الرسمية أقوى أثرًا من الحوافز المادية وبيئة العمل", "التنظيم الرسمي هو الأساس", "الحوافز المادية أهم من العلاقات"], "a": 0, "e": "هوثورن (مايو): العلاقات والجماعات غير الرسمية أقوى أثرًا من الحوافز المادية وبيئة العمل.", "p": 6}, {"t": "mc", "s": 4, "q": "هرم الحاجات الخمس لـ ماسلو (١٩٤٣) يبدأ بـ:", "o": ["الحاجات الفسيولوجية وينتهي بتحقيق الذات", "الحاجات الاجتماعية وينتهي بالتقدير", "تحقيق الذات وينتهي بالفسيولوجية"], "a": 0, "e": "ماسلو (١٩٤٣): هرم من ٥ حاجات، يبدأ بالفسيولوجية وينتهي بتحقيق الذات.", "p": 6}, {"t": "tf", "s": 4, "q": "هرم ماسلو من ٧ حاجات.", "a": 1, "e": "خطأ: هرم من ٥ حاجات.", "p": 6}, {"t": "mc", "s": 4, "q": "عند هيرزبرج، عوامل مثل الأجر وظروف العمل والإشراف تُسمى:", "o": ["عوامل صحية تمنع عدم الرضا", "عوامل تحقيق الذات", "عوامل دافعة تحفز"], "a": 0, "e": "العوامل الصحية (أجر، ظروف، إشراف) تمنع عدم الرضا، والعوامل الدافعة (إنجاز، تقدير، مسؤولية، نمو) تحفز.", "p": 6}, {"t": "tf", "s": 4, "q": "الإنجاز والتقدير والمسؤولية والنمو من العوامل الدافعة عند هيرزبرج.", "a": 0, "e": "نعم، وهي التي تحفز، أما الأجر والظروف والإشراف فصحّية تمنع عدم الرضا.", "p": 6}, {"t": "mc", "s": 4, "q": "من قال إن الإنسان يختار الحل «الجيد الكافي» لا الحل الأمثل؟", "o": ["سايمون", "فوليت", "ماسلو"], "a": 0, "e": "سايمون: اتخاذ القرار، والإنسان يختار الحل «الجيد الكافي» لا الأمثل.", "p": 6}, {"t": "mc", "s": 4, "q": "نظرية X و Y ترتبط بـ:", "o": ["ماكجريجور", "هيرزبرج", "مونستربرج"], "a": 0, "e": "ماكجريجور: X العامل يحتاج إكراهًا ورقابة، وY العامل مسؤول وناضج.", "p": 6}, {"t": "mc", "s": 4, "q": "نظرية Y لماكجريجور ترى أن العامل:", "o": ["يحتاج إكراهًا ورقابة دائمة", "مسؤول وناضج", "لا يحب العمل بطبيعته"], "a": 1, "e": "X: العامل يحتاج إكراهًا ورقابة. Y: العامل مسؤول وناضج.", "p": 6}, {"t": "tf", "s": 4, "q": "من انتقادات المدرسة السلوكية أنها أغفلت التنظيم الرسمي وتحيزت للعلاقات الإنسانية ولم تقدم نظرية متكاملة.", "a": 0, "e": "نعم، هذه الانتقادات الثلاثة كما في الملخص.", "p": 6}, {"t": "mc", "s": 5, "q": "المدرسة الكمية نشأت أساسًا من:", "o": ["تجارب المصانع", "المشاكل العسكرية", "دراسات الحركة"], "a": 1, "e": "المدرسة الكمية: نماذج رياضية وإحصائية نشأت من المشاكل العسكرية.", "p": 6}, {"t": "mc", "s": 5, "q": "من مجالات المدرسة الكمية:", "o": ["علم الإدارة وإدارة العمليات ونظم المعلومات الإدارية", "التحفيز والاتصال", "البريوقراطية والقيادة", "التسويق والتمويل والأفراد"], "a": 0, "e": "مجالاتها: علم الإدارة، إدارة العمليات، نظم المعلومات الإدارية.", "p": 6}, {"t": "mc", "s": 5, "q": "من أدوات المدرسة الكمية:", "o": ["خرائط جانت ودراسة الحركة", "هرم الحاجات والعوامل الصحية", "البرمجة الخطية والمسار الحرج وكمية الأمر الاقتصادي والمحاكاة"], "a": 2, "e": "أدواتها: البرمجة الخطية، المسار الحرج، نموذج كمية الأمر الاقتصادي، المحاكاة.", "p": 6}, {"t": "mc", "s": 5, "q": "نظرية الألعاب (١٩٤٤) ترتبط بـ:", "o": ["دمينج وبيرتز", "دراكر وبورتر", "فون نيومان ومورجنشرتن"], "a": 2, "e": "نظرية الألعاب: فون نيومان ومورجنشرتن ١٩٤٤.", "p": 6}, {"t": "mc", "s": 5, "q": "أسلوب PERT يُستخدم في:", "o": ["قياس رضا العاملين", "تصميم الهيكل التنظيمي", "تقدير أزمنة المشروعات"], "a": 2, "e": "PERT لتقدير أزمنة المشروعات. والملخص ينبّه: الكتاب يذكر ١٩٦٥ لأول استخدام، والمعروف أنه طُوّر ١٩٥٨ لمشروع بولاريس.", "p": 6}, {"t": "tf", "s": 5, "q": "الكتاب يذكر أن PERT طُوّر عام ١٩٥٨ لمشروع بولاريس.", "a": 1, "e": "خطأ: الكتاب يذكر ١٩٦٥ لأول استخدام، والمعروف أنه طُوّر ١٩٥٨ لمشروع بولاريس.", "p": 6}, {"t": "mc", "s": 5, "q": "من قيود المدرسة الكمية:", "o": ["تركز على العلاقات غير الرسمية", "تغفل الجانب الرياضي", "لا تفسر السلوك البشري وتفترض أحيانًا افتراضات غير واقعية وتغفل البيئة"], "a": 2, "e": "قيودها: لا تفسر السلوك البشري، وتفترض أحيانًا افتراضات غير واقعية، وتغفل البيئة.", "p": 6}, {"t": "mc", "s": 6, "q": "منهج العملية (كونتز) يرى الإدارة:", "o": ["مجموعة قرارات فردية", "تخطيط وتنظيم وقيادة ورقابة كحلقة مستمرة، وعمليات أساسية ومساندة وإدارية", "نظامًا مغلقًا لا يتفاعل مع البيئة"], "a": 1, "e": "العملية (كونتز): تخطيط وتنظيم وقيادة ورقابة كحلقة مستمرة؛ عمليات أساسية ومساندة وإدارية.", "p": 6}, {"t": "mc", "s": 6, "q": "النظام المفتوح في منهج النظم هو الذي:", "o": ["يعتمد على القواعد المكتوبة فقط", "يتفاعل مع البيئة: مدخلات ← معالجة ← مخرجات", "لا يتفاعل مع البيئة"], "a": 1, "e": "النظم: مغلقة (لا تتفاعل مع البيئة) ومفتوحة (مدخلات ← معالجة ← مخرجات).", "p": 6}, {"t": "mc", "s": 6, "q": "«لا توجد طريقة واحدة مثلى، والأسلوب يناسب الموقف» خلاصة منهج:", "o": ["العملية", "الموقفي", "النظم"], "a": 1, "e": "المنهج الموقفي: لا توجد طريقة واحدة مثلى؛ الأسلوب يناسب الموقف.", "p": 6}, {"t": "mc", "s": 6, "q": "الإدارة الاستراتيجية تشمل:", "o": ["التخطيط والتنظيم فقط", "دراسة البيئة والصياغة والتنفيذ والتقييم", "الرقابة والمكافآت فقط"], "a": 1, "e": "الإدارة الاستراتيجية: دراسة البيئة، الصياغة، التنفيذ، التقييم (دراكر، شاندلر، أنسوف، بورتر).", "p": 6}, {"t": "mc", "s": 6, "q": "إدارة الجودة الشاملة (TQM) ترتبط بـ:", "o": ["فوليت", "كونتز", "الياباني (دمينج)"], "a": 2, "e": "الياباني (دمينج): TQM = تقليل التباين، التركيز على العميل، مشاركة العمال.", "p": 6}, {"t": "mc", "s": 6, "q": "سمات التميز الثمانية ترتبط بـ:", "o": ["دراكر وشاندلر", "بيرتز ووترمان", "فون نيومان ومورجنشرتن"], "a": 1, "e": "التميز (بيرتز ووترمان): ٨ سمات منها التنفيذ، القرب من العميل، الريادة، القيم، هيكل بسيط وإدارة قليلة العدد.", "p": 6}, {"t": "tf", "s": 6, "q": "من سمات التميز الثمانية: القرب من العميل والريادة والتركيز على ما تجيده.", "a": 0, "e": "نعم، ومعها التنفيذ، الإنتاجية بالعاملين، القيم، هيكل بسيط وإدارة قليلة العدد، واللامركزية مع المركزية.", "p": 6}, {"t": "mc", "s": 6, "q": "استراتيجيات أنسوف هي:", "o": ["التكامل والتنويع والاندماج فقط", "القيادة والتنسيق والرقابة", "اختراق السوق وتطوير السوق وتطوير المنتج والتنويع"], "a": 2, "e": "استراتيجيات أنسوف: اختراق السوق، تطوير السوق، تطوير المنتج، التنويع.", "p": 6}]}, {"id": 2, "name": "الفصل الثاني: الإدارة والعملية الإدارية", "sections": ["ماهية الإدارة والتعريفات", "Management مقابل Administration", "الكفاءة والفعالية", "العملية الإدارية والأداء التنظيمي", "وظائف الإدارة ووظائف المنظمة", "المهارات الإدارية والمستويات", "أدوار المدير العشرة", "البيئة الداخلية", "البيئة الخارجية وبورتر ودورة حياة الصناعة"], "questions": [{"t": "tf", "s": 2, "q": "الفعالية هي استخدام الموارد دون إهدار.", "a": 1, "e": "خطأ: هذا تعريف الكفاءة؛ الفعالية اختيار الأهداف الصحيحة وتحقيقها.", "p": 7}, {"t": "tf", "s": 0, "q": "الموارد في تعريف الإدارة تشمل المعلومات.", "a": 0, "e": "نعم: الأفراد، الآلات، المعدات، المواد، المعلومات، رأس المال.", "p": 7}, {"t": "tf", "s": 1, "q": "Administration ترتبط بالمستوى الأعلى (العليا).", "a": 0, "e": "نعم، وManagement بالوسطى والدنيا.", "p": 7}, {"t": "tf", "s": 5, "q": "المهارة الإنسانية أهم من الفنية لمديري الخط الأول.", "a": 1, "e": "خطأ: الفنية أهم للخط الأول، والإنسانية مهمة لكل المستويات.", "p": 8}, {"t": "tf", "s": 6, "q": "دور «حلقة الوصل» من الأدوار المعلوماتية عند مينتزبرج.", "a": 1, "e": "خطأ: حلقة الوصل من الأدوار الشخصية (التفاعلية).", "p": 8}, {"t": "tf", "s": 8, "q": "الموردون والعملاء من متغيرات البيئة المباشرة.", "a": 0, "e": "نعم، ومعهم المنافسون والحكومة والنقابات وغيرها.", "p": 9}, {"t": "tf", "s": 8, "q": "الاقتصاد العالمي من متغيرات البيئة المباشرة.", "a": 1, "e": "خطأ: الاقتصاد العالمي من البيئة الدولية.", "p": 9}, {"t": "tf", "s": 8, "q": "مرحلة النضج في دورة حياة الصناعة تتميز بهيمنة قلة وحواجز دخول.", "a": 0, "e": "نعم، ومعها طلب ثابت واستقرار.", "p": 9}, {"t": "tf", "s": 5, "q": "الإدارة الوسطى تشرف على الصف الأول.", "a": 0, "e": "نعم، ومعها حسن تنظيم الموارد واقتراح تعديل الأهداف.", "p": 8}, {"t": "tf", "s": 3, "q": "مخرجات العملية الإدارية سلع وخدمات.", "a": 0, "e": "نعم، والأثر رضا وولاء العميل.", "p": 7}, {"t": "mc", "s": 0, "q": "تعريف الإدارة في الملخص:", "o": ["مجموعة قواعد مكتوبة تحكم العاملين", "القدرة على إصدار الأوامر الملزمة", "نشاط يستهدف الاستخدام الأمثل للموارد المادية والبشرية لتحقيق أهداف المنظمة بكفاءة وفعالية"], "a": 2, "e": "الإدارة نشاط يستهدف الاستخدام الأمثل للموارد المادية والبشرية لتحقيق أهداف المنظمة بكفاءة وفعالية.", "p": 7}, {"t": "mc", "s": 0, "q": "المنظمة هي:", "o": ["مجموعة موارد مادية بلا أفراد", "أفراد يعملون معًا لتحقيق أهداف ذات منافع متبادلة", "مبنى وإدارة فقط"], "a": 1, "e": "المنظمة: أفراد يعملون معًا لتحقيق أهداف ذات منافع متبادلة.", "p": 7}, {"t": "mc", "s": 0, "q": "الموارد في تعريف الملخص تشمل:", "o": ["الأفراد والأموال فقط", "الأفراد والآلات والمعدات والمواد والمعلومات ورأس المال", "المواد والمعدات فقط"], "a": 1, "e": "الموارد: الأفراد، الآلات، المعدات، المواد، المعلومات، رأس المال.", "p": 7}, {"t": "mc", "s": 0, "q": "المديرون هم:", "o": ["المسؤولون عن تحقيق الأهداف باستخدام الموارد", "العاملون في الإنتاج فقط", "مالكو المنظمة"], "a": 0, "e": "المديرون: المسؤولون عن تحقيق الأهداف باستخدام الموارد.", "p": 7}, {"t": "mc", "s": 0, "q": "العملية (Process) في التعريفات الأساسية:", "o": ["مهمة محددة لكل فرد", "قواعد عامة ترشد القرار", "خطوات متسلسلة تحوّل المدخلات إلى مخرجات"], "a": 2, "e": "العملية: خطوات متسلسلة تحوّل المدخلات إلى مخرجات.", "p": 7}, {"t": "mc", "s": 0, "q": "عناصر 5M هي:", "o": ["المدخلات والمعالجة والمخرجات والأثر والرقابة", "الأفراد والمواد والمعلومات والمال والأسواق", "الأفراد والمواد والآلات والطرق والمال"], "a": 2, "e": "عناصر 5M: الأفراد، المواد، الآلات، الطرق، المال.", "p": 7}, {"t": "tf", "s": 0, "q": "عناصر 5M تشمل الأفراد والمواد والآلات والطرق والمال.", "a": 0, "e": "نعم، هذه هي الخمسة.", "p": 7}, {"t": "mc", "s": 1, "q": "Administration تعني:", "o": ["الإدارة التنظيمية", "الإدارة التنفيذية/الوظيفية", "الإدارة الوسطى"], "a": 0, "e": "Administration: الإدارة التنظيمية. و Management: الإدارة التنفيذية/الوظيفية.", "p": 7}, {"t": "mc", "s": 1, "q": "Management ترتبط بمستوى:", "o": ["الوسطى والدنيا", "العليا", "مجلس الإدارة فقط"], "a": 0, "e": "Management: الوسطى والدنيا، وAdministration: العليا.", "p": 7}, {"t": "mc", "s": 1, "q": "دور Administration هو:", "o": ["وضعها واتخاذ القرارات", "تنفيذ الخطط والسياسات", "تسجيل العمليات المحاسبية"], "a": 0, "e": "Administration: وضعها واتخاذ القرارات. Management: تنفيذ الخطط والسياسات.", "p": 7}, {"t": "mc", "s": 1, "q": "اهتمام Management في المقارنة:", "o": ["تسيير الأعمال", "وضع السياسات العامة", "أقصى استفادة من الموارد"], "a": 0, "e": "Management: تسيير الأعمال. Administration: أقصى استفادة من الموارد.", "p": 7}, {"t": "mc", "s": 1, "q": "من حيث التطبيق، Administration تُستخدم أكثر في:", "o": ["المصانع فقط", "الأعمال والحكومية وغير الربحية", "منظمات الأعمال فقط"], "a": 1, "e": "التطبيق: Administration في الأعمال والحكومية وغير الربحية، وManagement في منظمات الأعمال.", "p": 7}, {"t": "tf", "s": 1, "q": "عمليًا المصطلحان (Management و Administration) متقاربان، والمدير يمارس النوعين.", "a": 0, "e": "نعم، هذا ما ينص عليه الملخص.", "p": 7}, {"t": "mc", "s": 2, "q": "الكفاءة (Efficiency) تعني:", "o": ["اختيار الأهداف الصحيحة وتحقيقها", "زيادة عدد العاملين", "استخدام الموارد دون إهدار"], "a": 2, "e": "الكفاءة: استخدام الموارد دون إهدار = Do things right.", "p": 7}, {"t": "mc", "s": 2, "q": "الفعالية (Effectiveness) تعني:", "o": ["تقليل عدد المستويات الإدارية", "استخدام الموارد دون إهدار", "اختيار الأهداف الصحيحة وتحقيقها"], "a": 2, "e": "الفعالية: اختيار الأهداف الصحيحة وتحقيقها = Do the right things.", "p": 7}, {"t": "tf", "s": 2, "q": "الكفاءة هي اختيار الأهداف الصحيحة.", "a": 1, "e": "خطأ: هذا تعريف الفعالية. الكفاءة استخدام الموارد دون إهدار.", "p": 7}, {"t": "mc", "s": 2, "q": "عبارة «Do things right» تصف:", "o": ["الرقابة", "الفعالية", "الكفاءة"], "a": 2, "e": "الكفاءة = Do things right، والفعالية = Do the right things.", "p": 7}, {"t": "mc", "s": 2, "q": "في مثال ماكدونالدز، تقديم الإفطار (أكثر من ٣٠٪ من العائد) يمثل:", "o": ["الكفاءة", "الفعالية", "الإنتاجية"], "a": 1, "e": "مثال ماكدونالدز: تقديم الإفطار (أكثر من ٣٠٪ من العائد) = فعالية، ومقالة توفر ٣٠٪ من الزيت = كفاءة.", "p": 7}, {"t": "mc", "s": 2, "q": "في مثال ماكدونالدز، مقالة توفر ٣٠٪ من الزيت تمثل:", "o": ["الجودة الشاملة", "الفعالية", "الكفاءة"], "a": 2, "e": "توفير ٣٠٪ من الزيت = استخدام أمثل للموارد = كفاءة.", "p": 7}, {"t": "mc", "s": 2, "q": "من يحقق الأهداف مع وجود فاقد يُوصف بأنه:", "o": ["كفء غير فعال", "فعال وكفء", "فعال غير كفء"], "a": 2, "e": "جدول الملخص: يحقق الأهداف مع فاقد = فعال لكن غير كفء؛ ويحقق الأهداف بلا فاقد = كفء وفعال.", "p": 7}, {"t": "mc", "s": 2, "q": "من لا يحقق الأهداف مع وجود فاقد يُوصف بأنه:", "o": ["كفء غير فعال", "غير كفء وغير فعال", "فعال غير كفء"], "a": 1, "e": "جدول الملخص: لا يحققها مع فاقد = غير كفء (وغير فعال)، ولا يحقق الأهداف بلا فاقد = فعال غير كفء.", "p": 7}, {"t": "tf", "s": 2, "q": "من يحقق الأهداف بلا فاقد يُوصف بأنه كفء وفعال.", "a": 0, "e": "نعم، هذه الخانة الرابعة في جدول الكفاءة والفعالية.", "p": 7}, {"t": "mc", "s": 3, "q": "نموذج العملية الإدارية هو:", "o": ["مدخلات ← معالجة (الوظائف) ← مخرجات ← أثر (رضا وولاء العميل)", "موارد ← أرباح", "أهداف ← رقابة ← تخطيط"], "a": 0, "e": "مدخلات (مالية، تكنولوجية، مادية، بشرية) ← معالجة (الوظائف) ← مخرجات (سلع وخدمات) ← أثر (رضا وولاء العميل).", "p": 7}, {"t": "mc", "s": 3, "q": "المدخلات في نموذج العملية الإدارية تشمل:", "o": ["مالية وتكنولوجية ومادية وبشرية", "رضا العميل وولاءه", "سلعًا وخدمات"], "a": 0, "e": "المدخلات: مالية، تكنولوجية، مادية، بشرية. والمخرجات سلع وخدمات، والأثر رضا وولاء العميل.", "p": 7}, {"t": "mc", "s": 3, "q": "الأداء التنظيمي هو:", "o": ["عدد العاملين في المنظمة", "مقياس كفاءة وفعالية استخدام الموارد لإرضاء العملاء وتحقيق الأهداف", "حجم الأرباح السنوية فقط"], "a": 1, "e": "الأداء التنظيمي: مقياس كفاءة وفعالية استخدام الموارد لإرضاء العملاء وتحقيق الأهداف.", "p": 7}, {"t": "mc", "s": 3, "q": "مكونات العملية الإدارية هي:", "o": ["التخطيط والتنظيم فقط", "المدخلات والمخرجات فقط", "وظائف الإدارة ووظائف المنظمة والمهارات الإدارية وبيئة المنظمة"], "a": 2, "e": "مكونات العملية الإدارية: وظائف الإدارة، وظائف المنظمة، المهارات الإدارية، بيئة المنظمة.", "p": 7}, {"t": "mc", "s": 4, "q": "وظائف الإدارة الأربع هي:", "o": ["التخطيط والتنظيم والقيادة والرقابة", "الإنتاج والتسويق والتمويل والأفراد", "التخطيط والتنظيم والتنسيق والرقابة"], "a": 0, "e": "وظائف الإدارة الأربع: التخطيط، التنظيم، القيادة، الرقابة.", "p": 8}, {"t": "mc", "s": 4, "q": "مضمون وظيفة التخطيط:", "o": ["رؤية وتأثير واتصال وتحفيز", "قياس الأداء وتصحيحه", "تحديد الأهداف ومسارات العمل وتخصيص الموارد"], "a": 2, "e": "التخطيط: تحديد الأهداف ومسارات العمل وتخصيص الموارد، ونتيجته استراتيجية.", "p": 8}, {"t": "mc", "s": 4, "q": "نتيجة وظيفة التنظيم:", "o": ["دافعية والتزام", "استراتيجية", "هيكل تنظيمي"], "a": 2, "e": "التنظيم: هيكل لعلاقات العمل وتحديد السلطة والمسؤولية، ونتيجته هيكل تنظيمي.", "p": 8}, {"t": "mc", "s": 4, "q": "الوظيفة التي نتيجتها دافعية والتزام:", "o": ["القيادة", "الرقابة", "التخطيط"], "a": 0, "e": "القيادة: رؤية وتأثير واتصال وتحفيز، ونتيجتها دافعية والتزام.", "p": 8}, {"t": "mc", "s": 4, "q": "وظيفة الرقابة مضمونها:", "o": ["قياس الأداء وتصحيحه", "تحديد السلطة والمسؤولية", "تخصيص الموارد"], "a": 0, "e": "الرقابة: قياس الأداء وتصحيحه، ونتيجتها ضبط الكفاءة والفعالية.", "p": 8}, {"t": "mc", "s": 4, "q": "وظائف المنظمة تشمل:", "o": ["الإنتاج والتسويق والتمويل والموارد البشرية والمشتريات والمخازن والبحوث والتطوير", "التخطيط والتنظيم والقيادة والرقابة", "الفكرية والإنسانية والفنية"], "a": 0, "e": "وظائف المنظمة: الإنتاج، التسويق، التمويل، الموارد البشرية، المشتريات والمخازن، البحوث والتطوير.", "p": 8}, {"t": "tf", "s": 4, "q": "وظائف المنظمة ثابتة لا تختلف باختلاف النشاط.", "a": 1, "e": "خطأ: تختلف باختلاف النشاط (تجاري، خدمي، صناعي).", "p": 8}, {"t": "mc", "s": 5, "q": "المهارة الفكرية تعني:", "o": ["استخدام أدوات وطرق تخصص معين", "العمل مع الآخرين وبهم وتحفيزهم", "رؤية المنظمة ككل وتحليل المواقف"], "a": 2, "e": "الفكرية: رؤية المنظمة ككل وتحليل المواقف، وأهم للإدارة العليا.", "p": 8}, {"t": "mc", "s": 5, "q": "المهارة الأكثر أهمية لمديري الخط الأول:", "o": ["الإنسانية", "الفكرية", "الفنية"], "a": 2, "e": "الفنية أهم للخط الأول، والفكرية أهم للإدارة العليا، والإنسانية مهمة لكل المستويات.", "p": 8}, {"t": "mc", "s": 5, "q": "المهارة المهمة لكل المستويات الإدارية:", "o": ["الفكرية", "الفنية", "الإنسانية"], "a": 2, "e": "الإنسانية: العمل مع الآخرين وبهم وتحفيزهم، وأهميتها لكل المستويات.", "p": 8}, {"t": "tf", "s": 5, "q": "المهارة الفنية هي الأكثر أهمية للإدارة العليا.", "a": 1, "e": "خطأ: الفكرية هي الأهم للإدارة العليا، والفنية للخط الأول.", "p": 8}, {"t": "mc", "s": 5, "q": "مسؤولية الصف الأول (المشرفون):", "o": ["مسؤولية كل الإدارات", "وضع أهداف المنظمة", "الإشراف اليومي على العاملين غير الإداريين"], "a": 2, "e": "الصف الأول: الإشراف اليومي على العاملين غير الإداريين.", "p": 8}, {"t": "mc", "s": 5, "q": "مسؤولية الإدارة الوسطى:", "o": ["وضع الأهداف العامة فقط", "الإشراف على الصف الأول وحسن تنظيم الموارد واقتراح تعديل الأهداف", "الإشراف اليومي على العاملين"], "a": 1, "e": "الوسطى: الإشراف على الصف الأول، وحسن تنظيم الموارد، واقتراح تعديل الأهداف.", "p": 8}, {"t": "mc", "s": 5, "q": "من مسؤوليات الإدارة العليا:", "o": ["الإشراف اليومي على العاملين غير الإداريين", "وضع الأهداف، ومسؤولية كل الإدارات والنجاح أو الفشل", "اقتراح تعديل الأهداف فقط"], "a": 1, "e": "العليا: وضع الأهداف، ومسؤولية كل الإدارات والنجاح أو الفشل.", "p": 8}, {"t": "tf", "s": 5, "q": "كلما ارتفع المستوى الإداري زاد وقت التخطيط والتنظيم، وكلما انخفض زاد وقت القيادة والرقابة.", "a": 0, "e": "نعم، هذه قاعدة الملخص في المستويات الإدارية.", "p": 8}, {"t": "mc", "s": 6, "q": "أدوار المدير العشرة ترتبط بـ:", "o": ["ماسلو", "مينتزبرج", "فايول"], "a": 1, "e": "أدوار المدير العشرة (مينتزبرج) في ثلاث مجموعات: شخصية، معلوماتية، قرارية.", "p": 8}, {"t": "mc", "s": 6, "q": "أدوار المجموعة الشخصية (التفاعلية) هي:", "o": ["المراقب والناشر والمتحدث الرسمي", "الريادي ومعالج المشاكل وموزع الموارد", "ممثل المنظمة والقائد وحلقة الوصل"], "a": 2, "e": "الشخصية: ممثل المنظمة، القائد، حلقة الوصل.", "p": 8}, {"t": "mc", "s": 6, "q": "أدوار المجموعة المعلوماتية هي:", "o": ["ممثل المنظمة والقائد", "المراقب والناشر والمتحدث الرسمي", "المفاوض وموزع الموارد"], "a": 1, "e": "المعلوماتية: المراقب، الناشر، المتحدث الرسمي.", "p": 8}, {"t": "mc", "s": 6, "q": "أدوار المجموعة القرارية هي:", "o": ["الريادي ومعالج المشاكل وموزع الموارد والمفاوض", "الناشر والمتحدث الرسمي", "حلقة الوصل والمراقب"], "a": 0, "e": "القرارية: الريادي، معالج المشاكل، موزع الموارد، المفاوض.", "p": 8}, {"t": "mc", "s": 6, "q": "دور «المتحدث الرسمي» يقع في المجموعة:", "o": ["المعلوماتية", "القرارية", "الشخصية"], "a": 0, "e": "المتحدث الرسمي مع المراقب والناشر في المجموعة المعلوماتية.", "p": 8}, {"t": "mc", "s": 6, "q": "دور «المفاوض» يقع في المجموعة:", "o": ["المعلوماتية", "الشخصية", "القرارية"], "a": 2, "e": "المفاوض مع الريادي ومعالج المشاكل وموزع الموارد في المجموعة القرارية.", "p": 8}, {"t": "tf", "s": 6, "q": "عدد أدوار المدير عند مينتزبرج عشرة أدوار في ثلاث مجموعات.", "a": 0, "e": "نعم: ٣ شخصية + ٣ معلوماتية + ٤ قرارية.", "p": 8}, {"t": "mc", "s": 6, "q": "الملخص ينبّه إلى أن رسم الأدوار في صفحة ٧٩ بالكتاب:", "o": ["يحذف مجموعة كاملة", "يزيد الأدوار إلى اثني عشر", "يضع المجموعتين «التفاعلية» و«القرارية» في غير موضعهما"], "a": 2, "e": "الجدول في الملخص جاء حسب شرح النص، لأن الرسم في الكتاب يضع المجموعتين في غير موضعهما.", "p": 8}, {"t": "mc", "s": 7, "q": "عناصر البيئة الداخلية في الملخص هي:", "o": ["الدولية والعامة والمباشرة", "القوة والضعف والفرص والتهديدات", "الهوية والاستراتيجية والموارد والعمليات"], "a": 2, "e": "البيئة الداخلية: الهوية، الاستراتيجية، الموارد، العمليات.", "p": 9}, {"t": "mc", "s": 7, "q": "عنصر الهوية في البيئة الداخلية يشمل:", "o": ["الاسم التجاري والانتماء والرؤية والرسالة والأغراض", "التخطيط الاستراتيجي والهيكل والثقافة", "بشرية ومادية وتقنية ومالية"], "a": 0, "e": "الهوية: الاسم التجاري، الانتماء، الرؤية، الرسالة، الأغراض.", "p": 9}, {"t": "mc", "s": 7, "q": "عنصر الاستراتيجية في البيئة الداخلية يشمل:", "o": ["التخطيط الاستراتيجي والهيكل ونمط القيادة والثقافة", "الاسم التجاري والانتماء والرؤية", "البرنامج والمشروع والنشاط"], "a": 0, "e": "الاستراتيجية: التخطيط الاستراتيجي، الهيكل، نمط القيادة، الثقافة.", "p": 9}, {"t": "mc", "s": 7, "q": "موارد البيئة الداخلية تشمل:", "o": ["اقتصادية وسياسية وتكنولوجية", "الموردين والعملاء والمنافسين", "بشرية ومادية وتقنية ومعلوماتية ومالية وتنظيمية والشرعية والقبول"], "a": 2, "e": "الموارد: بشرية، مادية، تقنية، معلوماتية، مالية، تنظيمية، الشرعية، القبول.", "p": 9}, {"t": "mc", "s": 7, "q": "ترتيب العمليات في البيئة الداخلية:", "o": ["البرنامج ← المشروع (هدف وزمن وميزانية) ← النشاط", "النشاط ← البرنامج ← المشروع", "المشروع ← النشاط ← البرنامج"], "a": 0, "e": "العمليات: البرنامج ← المشروع (هدف وزمن وميزانية) ← النشاط.", "p": 9}, {"t": "tf", "s": 7, "q": "المشروع في عنصر العمليات يُعرَّف بهدف وزمن وميزانية.", "a": 0, "e": "نعم، المشروع: هدف وزمن وميزانية.", "p": 9}, {"t": "mc", "s": 7, "q": "الفكرة التي تبدأ بها صفحة بيئة المنظمة:", "o": ["البيئة الداخلية أهم من الخارجية دائمًا", "المنظمة قد تكون جيدة الإدارة ولا تحقق هدفها بسبب متغيرات خارجها", "المنظمة تتحكم في كل متغيرات البيئة"], "a": 1, "e": "الفكرة: المنظمة قد تكون جيدة الإدارة ولا تحقق هدفها بسبب متغيرات خارجها.", "p": 9}, {"t": "mc", "s": 8, "q": "مستويات البيئة الخارجية في الملخص:", "o": ["الهوية والاستراتيجية والموارد", "الدولية والعامة والمباشرة", "الداخلية والخارجية"], "a": 1, "e": "البيئة الخارجية على ثلاثة مستويات: الدولية، العامة، المباشرة.", "p": 9}, {"t": "mc", "s": 8, "q": "من متغيرات البيئة الدولية:", "o": ["ثقافة المجتمعات الأخرى والاقتصاد العالمي ومجتمع المعلومات والاتصالات", "الاسم التجاري والانتماء", "الموردون والعملاء والمنافسون"], "a": 0, "e": "الدولية: ثقافة المجتمعات الأخرى، الاقتصاد العالمي، مجتمع المعلومات، الاتصالات.", "p": 9}, {"t": "mc", "s": 8, "q": "البيئة العامة تشمل متغيرات:", "o": ["اقتصادية وسياسية وقانونية واجتماعية وثقافية وتكنولوجية", "الحكومة والنقابات فقط", "الموردين والعملاء فقط"], "a": 0, "e": "العامة: اقتصادية، سياسية وقانونية، اجتماعية وثقافية، تكنولوجية.", "p": 9}, {"t": "mc", "s": 8, "q": "من متغيرات البيئة المباشرة:", "o": ["ثقافة المجتمعات الأخرى", "الموردون والعملاء والمنافسون والحكومة والنقابات وغيرها", "الاقتصاد العالمي ومجتمع المعلومات"], "a": 1, "e": "المباشرة: الموردون، العملاء، المنافسون، الحكومة والنقابات وغيرها.", "p": 9}, {"t": "tf", "s": 8, "q": "المنظمة تتأثر بكل متغيرات البيئة معًا وتستجيب لها كلها دائمًا.", "a": 1, "e": "خطأ: المنظمة لا تتأثر بكل المتغيرات معًا ولا تستجيب لها كلها دائمًا، والمتغيرات تتفاعل ويعتمد بعضها على بعض.", "p": 9}, {"t": "mc", "s": 8, "q": "نموذج القوى الخمس يرتبط بـ:", "o": ["دراكر", "بورتر ووترمان", "بورتر"], "a": 2, "e": "نموذج بورتر للقوى الخمس.", "p": 9}, {"t": "mc", "s": 8, "q": "قوى بورتر الخمس هي:", "o": ["التخطيط والتنظيم والقيادة والرقابة", "القوة والضعف والفرص والتهديدات", "درجة التنافس، تهديد الداخلين الجدد، تهديد البدائل، مساومة العملاء، مساومة الموردين"], "a": 2, "e": "القوى الخمس كما في الملخص.", "p": 9}, {"t": "mc", "s": 8, "q": "مرحلة دورة حياة الصناعة التي تتميز بمنافسة على التكنولوجيا وبيئة غير مؤكدة:", "o": ["الولادة", "النضج", "النمو"], "a": 0, "e": "الولادة: منافسة على التكنولوجيا، بيئة غير مؤكدة.", "p": 9}, {"t": "mc", "s": 8, "q": "قبول المنتج ودخول منافسين كثيرين يميز مرحلة:", "o": ["النمو", "الانحدار", "الهزة"], "a": 0, "e": "النمو: قبول المنتج، دخول منافسين كثيرين.", "p": 9}, {"t": "mc", "s": 8, "q": "تباطؤ الطلب وحرب الأسعار وخروج الأضعف يميز مرحلة:", "o": ["النضج", "الهزة", "الولادة"], "a": 1, "e": "الهزة: تباطؤ الطلب، حرب أسعار، خروج الأضعف.", "p": 9}, {"t": "mc", "s": 8, "q": "طلب ثابت واستقرار وهيمنة قلة وحواجز دخول تميز مرحلة:", "o": ["الهزة", "النمو", "النضج"], "a": 2, "e": "النضج: طلب ثابت، استقرار، هيمنة قلة وحواجز دخول.", "p": 9}, {"t": "mc", "s": 8, "q": "انخفاض الطلب وفائض الإنتاج يميز مرحلة:", "o": ["الانحدار", "النضج", "الهزة"], "a": 0, "e": "الانحدار: انخفاض الطلب وفائض إنتاج (مكتوبة «الرفض» في الكتاب).", "p": 9}, {"t": "mc", "s": 8, "q": "التكنولوجيا في البيئة الخارجية تُقسم إلى:", "o": ["داخلية وخارجية", "كثيفة رأس المال وكثيفة العمالة", "عامة ومباشرة"], "a": 1, "e": "التكنولوجيا: كثيفة رأس المال، وكثيفة العمالة. والمنظمة إما «قائد» أو «تتبع القائد».", "p": 9}, {"t": "tf", "s": 8, "q": "في مواجهة التكنولوجيا، المنظمة إما «قائد» أو «تتبع القائد».", "a": 0, "e": "نعم، هكذا يصوغها الملخص.", "p": 9}]}, {"id": 3, "name": "الفصل الثالث: التخطيط", "sections": ["المفهوم والأسلوب العلمي", "أنواع التخطيط", "مستويات التخطيط ونسب الوقت", "الرسالة والأهداف و SWOT", "عناصر الخطط والسياسة والإجراء والقاعدة", "مقومات التخطيط الفعال"], "questions": [{"t": "tf", "s": 0, "q": "التخطيط ينصب دائمًا على المستقبل.", "a": 0, "e": "نعم، وهو الوظيفة الأولى: صنع الأهداف وصنع الاستراتيجية.", "p": 10}, {"t": "tf", "s": 1, "q": "التخطيط قصير المدى يبدأ من ٣ أيام.", "a": 0, "e": "نعم، ويمتد حتى سنتين.", "p": 10}, {"t": "tf", "s": 1, "q": "التخطيط التكتيكي أعلى من التخطيط الاستراتيجي.", "a": 1, "e": "خطأ: التشغيلي أدنى من التكتيكي، والتكتيكي أدنى من الاستراتيجي.", "p": 10}, {"t": "tf", "s": 3, "q": "الرسالة هي الغرض الذي أنشئت المنظمة من أجله.", "a": 0, "e": "نعم، ولتحديد العمل نسأل: من عملاؤنا؟ ما احتياجهم؟ كيف نلبيه؟", "p": 11}, {"t": "tf", "s": 3, "q": "من فوائد الأهداف أنها توجه القرارات وتسهل التنسيق.", "a": 0, "e": "نعم، ومعها تحديد الاتجاه والتحفيز وقياس الأداء.", "p": 11}, {"t": "tf", "s": 4, "q": "الموازنة هي الخطة في شكل رقمي لفترة محددة.", "a": 0, "e": "نعم، هذا تعريف الموازنات في عناصر التخطيط.", "p": 12}, {"t": "tf", "s": 4, "q": "البرنامج هو تصرف محدد في موقف محدد دون خطوات متتابعة.", "a": 1, "e": "خطأ: هذا تعريف القاعدة؛ البرنامج أسلوب تنفيذ الخطة بتوقيتات زمنية.", "p": 12}, {"t": "tf", "s": 4, "q": "الاستراتيجيات أصلها عسكري (فن القيادة).", "a": 0, "e": "نعم، وتحدد كيفية تحقيق الأهداف.", "p": 12}, {"t": "tf", "s": 5, "q": "من شروط السياسة الجيدة أن تكون غير مكتوبة حتى تبقى مرنة.", "a": 1, "e": "خطأ: من شروطها أن تكون مرنة ومكتوبة وتُراجع باستمرار.", "p": 12}, {"t": "tf", "s": 5, "q": "من مقومات التخطيط الفعال وجود إدارة متخصصة للتخطيط.", "a": 0, "e": "نعم، بكوادر تتقن الإحصاء وبحوث العمليات ونظم المعلومات.", "p": 12}, {"t": "mc", "s": 0, "q": "التخطيط في الملخص هو الوظيفة:", "o": ["الثانية بعد التنظيم", "الأخيرة بعد الرقابة", "الأولى: صنع الأهداف وصنع الاستراتيجية، وينصب دائمًا على المستقبل"], "a": 2, "e": "التخطيط هو الوظيفة الأولى: صنع الأهداف وصنع الاستراتيجية، وينصب دائمًا على المستقبل.", "p": 10}, {"t": "mc", "s": 0, "q": "مفهوم التخطيط:", "o": ["سلوك إنساني منظم لتحقيق هدف بموارد محدودة", "توزيع السلطات والمسؤوليات", "عملية قياس الأداء وتصحيحه"], "a": 0, "e": "التخطيط: سلوك إنساني منظم لتحقيق هدف بموارد محدودة.", "p": 10}, {"t": "mc", "s": 0, "q": "أهم مراحل التخطيط:", "o": ["تحديد البدائل", "تحديد الأهداف", "متابعة التنفيذ"], "a": 1, "e": "تحديد الأهداف أهم مراحله، وصعوبته أنه يتطلب التنبؤ بالمستقبل.", "p": 10}, {"t": "tf", "s": 0, "q": "صعوبة التخطيط أنه يتطلب التنبؤ بالمستقبل.", "a": 0, "e": "نعم، وهذا ما يذكره الملخص.", "p": 10}, {"t": "mc", "s": 0, "q": "الخطوة الأولى في الأسلوب العلمي للتخطيط:", "o": ["التنبؤ بالمستقبل وتقدير الموقف الحالي", "تحديد الأهداف والأنشطة", "اختيار البديل الأمثل"], "a": 0, "e": "الأسلوب العلمي: ١) التنبؤ بالمستقبل وتقدير الموقف الحالي، ٢) تحديد الأهداف والأنشطة، ٣) تحديد الإمكانيات والقيود.", "p": 10}, {"t": "mc", "s": 0, "q": "عدد خطوات الأسلوب العلمي للتخطيط:", "o": ["ست خطوات", "خمس خطوات", "ثلاث خطوات"], "a": 0, "e": "ست خطوات تنتهي بمتابعة التنفيذ والتغذية العكسية.", "p": 10}, {"t": "mc", "s": 0, "q": "الخطوة الخامسة في الأسلوب العلمي للتخطيط:", "o": ["اختيار البديل الأمثل (الخطة)", "تحديد البدائل وتقييمها", "تحديد الإمكانيات والقيود"], "a": 0, "e": "الرابعة تحديد البدائل وتقييمها، والخامسة اختيار البديل الأمثل (الخطة)، والسادسة متابعة التنفيذ والتغذية العكسية.", "p": 10}, {"t": "mc", "s": 0, "q": "آخر خطوة في الأسلوب العلمي للتخطيط:", "o": ["اختيار البديل الأمثل", "تحديد الأهداف", "متابعة التنفيذ والتغذية العكسية"], "a": 2, "e": "الخطوة السادسة: متابعة التنفيذ والتغذية العكسية.", "p": 10}, {"t": "mc", "s": 0, "q": "خطوات عملية التخطيط الثلاث:", "o": ["التخطيط ← التنظيم ← الرقابة", "الرسالة والأهداف ← صياغة الاستراتيجية ← تنفيذ الاستراتيجية", "التنبؤ ← البدائل ← الاختيار"], "a": 1, "e": "خطوات عملية التخطيط الثلاث: الرسالة والأهداف ← صياغة الاستراتيجية ← تنفيذ الاستراتيجية.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط قصير المدى يمتد من:", "o": ["أكثر من ٥ سنوات", "سنتين إلى ٥ سنوات", "٣ أيام حتى سنتين"], "a": 2, "e": "قصير المدى: من ٣ أيام حتى سنتين.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط متوسط المدى يمتد من:", "o": ["٣ أيام إلى سنتين", "سنتين إلى ٥ سنوات", "أكثر من ٥ سنوات"], "a": 1, "e": "متوسط المدى: من سنتين إلى ٥ سنوات.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط طويل المدى هو:", "o": ["أكثر من ٥ سنوات، وأقل تفصيلًا وأكثر عرضة للخطأ", "من ٣ أيام إلى سنتين", "من سنتين إلى ٥ سنوات، وأكثر تفصيلًا"], "a": 0, "e": "طويل المدى: أكثر من ٥ سنوات، وأقل تفصيلًا وأكثر عرضة للخطأ.", "p": 10}, {"t": "tf", "s": 1, "q": "التخطيط طويل المدى أكثر تفصيلًا من المتوسط.", "a": 1, "e": "خطأ: طويل المدى أقل تفصيلًا وأكثر عرضة للخطأ.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط حسب المستوى يشمل:", "o": ["استراتيجي وتكتيكي وتشغيلي", "المشروع ككل (الخطة الرئيسية) ومستوى الأعمال ومستوى الوظيفة والمهمة", "قصير ومتوسط وطويل المدى"], "a": 1, "e": "حسب المستوى: على مستوى المشروع ككل (الخطة الرئيسية)، وعلى مستوى الأعمال (الإنتاج، التسويق، الأفراد)، وعلى مستوى الوظيفة والمهمة.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط الاستراتيجي (حسب التأثير) مضمونه:", "o": ["الأهداف الرئيسية والسياسات لفترة طويلة", "تأثيره محدود على القسم", "خطط تفصيلية لكل نشاط لفترة قصيرة"], "a": 0, "e": "الاستراتيجي: الأهداف الرئيسية والسياسات لفترة طويلة.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط التكتيكي مضمونه:", "o": ["أدنى من التشغيلي", "الأهداف الرئيسية والسياسات لفترة طويلة", "خطط تفصيلية لكل نشاط أو وظيفة لفترة قصيرة"], "a": 2, "e": "التكتيكي: خطط تفصيلية لكل نشاط أو وظيفة لفترة قصيرة.", "p": 10}, {"t": "mc", "s": 1, "q": "التخطيط التشغيلي:", "o": ["أعلى من الاستراتيجي", "مثل التكتيكي تمامًا", "أدنى من التكتيكي وتأثيره محدود على القسم"], "a": 2, "e": "التشغيلي: أدنى من التكتيكي، تأثيره محدود على القسم.", "p": 10}, {"t": "mc", "s": 2, "q": "مستويات التخطيط الثلاثة هي:", "o": ["استراتيجي، تكتيكي، تشغيلي", "قصير، متوسط، طويل", "المنظمة ككل، الأعمال (القسم)، الوظيفي"], "a": 2, "e": "المستويات: المنظمة ككل، الأعمال (القسم)، الوظيفي. ويجب أن تتسق الثلاثة معًا.", "p": 11}, {"t": "mc", "s": 2, "q": "مستوى المنظمة ككل في التخطيط يحدد:", "o": ["أهداف القسم طويلة المدى وطريقة المنافسة", "الرسالة والأهداف والصناعات والأسواق", "أهداف الوظائف التي تخدم القسم"], "a": 1, "e": "المنظمة ككل: الرسالة والأهداف والصناعات والأسواق.", "p": 11}, {"t": "mc", "s": 2, "q": "مستوى الأعمال (القسم) يحدد:", "o": ["الرسالة والأسواق", "أهداف تصنيع ومحاسبة ومبيعات", "أهداف القسم طويلة المدى وطريقة المنافسة"], "a": 2, "e": "الأعمال (القسم): أهداف القسم طويلة المدى وطريقة المنافسة.", "p": 11}, {"t": "mc", "s": 2, "q": "المستوى الوظيفي يحدد:", "o": ["طريقة المنافسة", "الرسالة والصناعات", "أهداف الوظائف (تصنيع، محاسبة، مبيعات) التي تخدم القسم"], "a": 2, "e": "الوظيفي: أهداف الوظائف التي تخدم القسم.", "p": 11}, {"t": "tf", "s": 2, "q": "يجب أن تتسق مستويات التخطيط الثلاثة معًا.", "a": 0, "e": "نعم، هذا شرط في الملخص.", "p": 11}, {"t": "mc", "s": 2, "q": "حسب جدول نسب وقت التخطيط، نسبة تخطيط رئيس مجلس الإدارة لأفق ٥ سنوات:", "o": ["٣٥٪", "٢٠٪", "٤٨٪"], "a": 2, "e": "رئيس مجلس الإدارة: حالي ٢٪، شهر ٥٪، ٦ أشهر ٢٠٪، سنة ٣٥٪، ٥ سنوات ٤٨٪.", "p": 11}, {"t": "mc", "s": 2, "q": "أكبر نسبة من وقت المشرف تذهب إلى تخطيط:", "o": ["الأفق الحالي (٨٠٪)", "أفق ٦ أشهر (٢٠٪)", "أفق السنة (٣٥٪)"], "a": 0, "e": "المشرف: حالي ٨٠٪، شهر ١٥٪، ٦ أشهر ٥٪، والباقي لا شيء.", "p": 11}, {"t": "tf", "s": 2, "q": "كلما ارتفع المستوى الإداري زادت نسبة وقته في التخطيط لآفاق أطول.", "a": 0, "e": "نعم، وهذا هو الاتجاه العام في جدول نسب الوقت.", "p": 11}, {"t": "mc", "s": 2, "q": "الملخص ينبّه إلى خطأ في جدول نسب الوقت هو:", "o": ["صفا رئيس مجلس الإدارة ومدير الإدارة مجموعهما ١١٠٪", "نسب مدير عام أقل من المشرف", "صف المشرف مجموعه ١٠٠٪"], "a": 0, "e": "التنبيه: صفا رئيس مجلس الإدارة ومدير الإدارة مجموعهما ١١٠٪ في الكتاب، فاحفظ الاتجاه العام: الأعلى يخطط للمدى الأطول.", "p": 11}, {"t": "mc", "s": 3, "q": "الرسالة هي:", "o": ["الغرض الذي أنشئت المنظمة من أجله", "نتيجة مطلوبة خلال فترة محددة", "قاعدة عامة ترشد القرار"], "a": 0, "e": "الرسالة: الغرض الذي أنشئت المنظمة من أجله.", "p": 11}, {"t": "mc", "s": 3, "q": "لتحديد العمل في ضوء الرسالة نسأل:", "o": ["من عملاؤنا؟ ما احتياجهم؟ كيف نلبيه؟", "كم أرباحنا السنوية؟", "من منافسونا؟"], "a": 0, "e": "أسئلة تحديد العمل: من عملاؤنا؟ ما احتياجهم؟ كيف نلبيه؟", "p": 11}, {"t": "mc", "s": 3, "q": "الهدف هو:", "o": ["نتيجة مطلوبة خلال فترة محددة", "الغرض الذي أنشئت المنظمة من أجله", "خطوات متتابعة لتنفيذ عمل"], "a": 0, "e": "الهدف: نتيجة مطلوبة خلال فترة محددة.", "p": 11}, {"t": "mc", "s": 3, "q": "من فوائد الأهداف أنها:", "o": ["تحدد الاتجاه وتوجه القرارات وتسهل التنسيق وتحفز وتقيس الأداء", "تقلل الحاجة للرقابة فقط", "تمنع التنسيق"], "a": 0, "e": "الهدف يحدد الاتجاه، ويوجه القرارات، ويسهل التنسيق، ويحفز، ويقيس الأداء.", "p": 11}, {"t": "mc", "s": 3, "q": "خصائص الهدف الجيد:", "o": ["محدد، قابل للقياس، قابل للتحقيق، واقعي، مرتبط بزمن", "طويل، عام، مرن", "سري، مكتوب، فردي"], "a": 0, "e": "الهدف الجيد: محدد، قابل للقياس، قابل للتحقيق، واقعي، مرتبط بزمن.", "p": 11}, {"t": "tf", "s": 3, "q": "من خصائص الهدف الجيد أنه غير قابل للقياس ليبقى مرنًا.", "a": 1, "e": "خطأ: من خصائصه أنه قابل للقياس.", "p": 11}, {"t": "mc", "s": 3, "q": "في تحليل SWOT، نقاط القوة والضعف:", "o": ["كلها داخلية", "داخلية، والفرص والتهديدات خارجية", "خارجية، والفرص والتهديدات داخلية"], "a": 1, "e": "SWOT: نقاط القوة (S) والضعف (W) داخليان، والفرص (O) والتهديدات (T) خارجية.", "p": 11}, {"t": "tf", "s": 3, "q": "الفرص والتهديدات في تحليل SWOT من البيئة الخارجية.", "a": 0, "e": "نعم، والقوة والضعف داخليان.", "p": 11}, {"t": "mc", "s": 3, "q": "SWOT تعني:", "o": ["القوة والضعف والفرص والتهديدات", "التخطيط والتنظيم والقيادة والرقابة", "الأهداف والاستراتيجية والتكتيك والرقابة"], "a": 0, "e": "SWOT: القوة، الضعف، الفرص، التهديدات.", "p": 11}, {"t": "mc", "s": 3, "q": "بعد تحليل SWOT، المطلوب:", "o": ["التركيز على الضعف فقط", "تجاهل التهديدات", "استغل الفرص، واجه التهديدات، ابِن القوة، وصحح الضعف"], "a": 2, "e": "استغل الفرص، واجه التهديدات، ابِن القوة، وصحح الضعف.", "p": 11}, {"t": "mc", "s": 3, "q": "عدد خطوات تنفيذ الاستراتيجية:", "o": ["سبع خطوات", "خمس خطوات", "ثلاث خطوات"], "a": 1, "e": "تنفيذ الاستراتيجية ٥ خطوات: تخصيص مسؤولية التنفيذ ← خطط عمل مفصلة ← جدول زمني بأهداف قابلة للقياس ← تخصيص الموارد ← المساءلة عن النتائج.", "p": 11}, {"t": "mc", "s": 3, "q": "الخطوة الأولى في تنفيذ الاستراتيجية:", "o": ["تخصيص مسؤولية التنفيذ", "المساءلة عن النتائج", "تخصيص الموارد"], "a": 0, "e": "الترتيب: تخصيص مسؤولية التنفيذ، ثم خطط عمل مفصلة، ثم جدول زمني بأهداف قابلة للقياس، ثم تخصيص الموارد، ثم المساءلة عن النتائج.", "p": 11}, {"t": "mc", "s": 3, "q": "آخر خطوة في تنفيذ الاستراتيجية:", "o": ["تخصيص الموارد", "المساءلة عن النتائج", "خطط عمل مفصلة"], "a": 1, "e": "الخامسة والأخيرة: المساءلة عن النتائج.", "p": 11}, {"t": "mc", "s": 4, "q": "عناصر (ركائز) التخطيط في الملخص:", "o": ["الأهداف والموارد والرقابة", "الرسالة والرؤية والقيم", "الأهداف والسياسات والإجراءات والقواعد والبرامج والموازنات والاستراتيجيات"], "a": 2, "e": "عناصر التخطيط: الأهداف، السياسات، الإجراءات، القواعد، البرامج، الموازنات، الاستراتيجيات.", "p": 12}, {"t": "mc", "s": 4, "q": "الأهداف في عناصر التخطيط تُعرَّف بأنها:", "o": ["مبادئ وقواعد عامة ترشد اتخاذ القرار", "النقاط النهائية التي يتجه إليها النشاط", "الخطة في شكل رقمي لفترة محددة"], "a": 1, "e": "الأهداف: النقاط النهائية التي يتجه إليها النشاط.", "p": 12}, {"t": "mc", "s": 4, "q": "السياسات هي:", "o": ["خطوات متتابعة دقيقة لتنفيذ عمل معين", "أسلوب تنفيذ الخطة بتوقيتات زمنية", "مبادئ وقواعد عامة ترشد اتخاذ القرار"], "a": 2, "e": "السياسات: مبادئ وقواعد عامة ترشد اتخاذ القرار.", "p": 12}, {"t": "mc", "s": 4, "q": "الإجراءات هي:", "o": ["الخطة في شكل رقمي", "خطوات متتابعة دقيقة لتنفيذ عمل معين", "تصرف محدد في موقف محدد دون خطوات متتابعة"], "a": 1, "e": "الإجراءات: خطوات متتابعة دقيقة لتنفيذ عمل معين.", "p": 12}, {"t": "mc", "s": 4, "q": "القواعد هي:", "o": ["تصرف محدد في موقف محدد، دون خطوات متتابعة", "أسلوب تنفيذ الخطة بتوقيتات", "مبادئ عامة ترشد القرار"], "a": 0, "e": "القواعد: تصرف محدد في موقف محدد، دون خطوات متتابعة.", "p": 12}, {"t": "mc", "s": 4, "q": "البرامج هي:", "o": ["خطوات متتابعة لتنفيذ عمل", "أسلوب تنفيذ الخطة بتوقيتات زمنية", "الخطة في شكل رقمي لفترة محددة"], "a": 1, "e": "البرامج: أسلوب تنفيذ الخطة بتوقيتات زمنية.", "p": 12}, {"t": "mc", "s": 4, "q": "الموازنات هي:", "o": ["تصرف محدد في موقف محدد", "النقاط النهائية التي يتجه إليها النشاط", "الخطة في شكل رقمي لفترة محددة"], "a": 2, "e": "الموازنات: الخطة في شكل رقمي لفترة محددة.", "p": 12}, {"t": "mc", "s": 4, "q": "الاستراتيجيات أصلها:", "o": ["محاسبي", "تجاري", "عسكري (فن القيادة) وتحدد كيفية تحقيق الأهداف"], "a": 2, "e": "الاستراتيجيات: أصلها عسكري (فن القيادة) وتحدد كيفية تحقيق الأهداف.", "p": 12}, {"t": "mc", "s": 4, "q": "الإدارة الاستراتيجية هي:", "o": ["تصميم وتنفيذ وتقويم القرارات طويلة الأجل لزيادة قدرة المنظمة على تحقيق أهدافها", "وضع القواعد اليومية للعمل", "إعداد الموازنات السنوية"], "a": 0, "e": "الإدارة الاستراتيجية: تصميم وتنفيذ وتقويم القرارات طويلة الأجل لزيادة قدرة المنظمة على تحقيق أهدافها.", "p": 12}, {"t": "mc", "s": 4, "q": "السياسة طبيعتها:", "o": ["أمر محدد", "خطوات مرتبة", "إرشاد عام"], "a": 2, "e": "في جدول «فرّق بين»: السياسة إرشاد عام، والإجراء خطوات مرتبة، والقاعدة أمر محدد.", "p": 12}, {"t": "mc", "s": 4, "q": "القاعدة طبيعتها:", "o": ["إرشاد عام مرن", "أمر محدد لا اجتهاد فيها غالبًا", "خطوات مرتبة"], "a": 1, "e": "القاعدة: أمر محدد، ولا اجتهاد فيها غالبًا.", "p": 12}, {"t": "mc", "s": 4, "q": "أي الثلاثة أكثر مرونة؟", "o": ["الإجراء", "السياسة", "القاعدة"], "a": 1, "e": "المرونة: السياسة مرنة، والإجراء أقل مرونة، والقاعدة لا اجتهاد فيها غالبًا.", "p": 12}, {"t": "mc", "s": 4, "q": "الإجراء يتميز عن القاعدة بأنه:", "o": ["إرشاد عام", "خطوات مرتبة", "أمر محدد بلا خطوات"], "a": 1, "e": "الإجراء: خطوات مرتبة. القاعدة: أمر محدد بلا خطوات متتابعة.", "p": 12}, {"t": "tf", "s": 4, "q": "القاعدة تتكون من خطوات متتابعة زمنيًا.", "a": 1, "e": "خطأ: هذه صفة الإجراء، أما القاعدة فتصرف محدد في موقف محدد دون خطوات متتابعة.", "p": 12}, {"t": "mc", "s": 5, "q": "شروط السياسة الجيدة تشمل:", "o": ["تعكس أهداف المشروع وخططه وتكون قابلة للتنفيذ وواضحة ومتكاملة ومرنة ومكتوبة", "أن تصدر من الإدارة الوسطى فقط", "أن تكون سرية وغير مكتوبة"], "a": 0, "e": "شروط السياسة الجيدة: تعكس أهداف المشروع وخططه؛ قابلة للتنفيذ عمليًا وواضحة؛ متكاملة غير متعارضة؛ مرنة ومكتوبة وتراجع باستمرار.", "p": 12}, {"t": "mc", "s": 5, "q": "من مقومات التخطيط الفعال:", "o": ["الاعتماد على الخبرة الشخصية فقط", "استغناء الإدارة عن التنظيم والرقابة", "اقتناع الإدارة العليا بأهمية التخطيط، خاصة طويل الأجل"], "a": 2, "e": "المقومات: اقتناع الإدارة العليا (خاصة طويل الأجل)، تكامله مع التنظيم والرقابة، وجود سياسات وإجراءات لكل نشاط، إدارة متخصصة للتخطيط.", "p": 12}, {"t": "mc", "s": 5, "q": "الإدارة المتخصصة للتخطيط تحتاج كوادر تتقن:", "o": ["الإحصاء وبحوث العمليات ونظم المعلومات", "المحاسبة فقط", "التسويق والمبيعات"], "a": 0, "e": "إدارة متخصصة للتخطيط بكوادر تتقن الإحصاء وبحوث العمليات ونظم المعلومات.", "p": 12}, {"t": "tf", "s": 5, "q": "من مقومات التخطيط الفعال تكامله مع التنظيم والرقابة.", "a": 0, "e": "نعم، ومعها وجود سياسات وإجراءات لكل نشاط.", "p": 12}, {"t": "mc", "s": 5, "q": "أي هذه ليس من مقومات التخطيط الفعال؟", "o": ["تكامل التخطيط مع التنظيم والرقابة", "الاستغناء عن السياسات والإجراءات", "اقتناع الإدارة العليا بأهمية التخطيط"], "a": 1, "e": "وجود سياسات وإجراءات لكل نشاط مطلوب، وليس الاستغناء عنها.", "p": 12}]}, {"id": 4, "name": "الفصل الرابع: التنظيم", "sections": ["المفهوم والمهام والتنظيم الرسمي وغير الرسمي", "مبادئ التنظيم", "أسس التجميع وأنماط التنظيم", "خطوات التنظيم وأنواع السلطة", "التطوير التنظيمي وإعادة التنظيم", "تفويض السلطة"], "questions": [{"t": "tf", "s": 0, "q": "الهيكل التنظيمي يحدد من له سلطة على من ومن مسؤول عمن.", "a": 0, "e": "نعم، هذا مفهوم التنظيم في الملخص.", "p": 13}, {"t": "tf", "s": 0, "q": "من مهام التنظيم تحديد واجبات كل وحدة.", "a": 0, "e": "نعم، ومعها العمالة اللازمة ووسائل العمل.", "p": 13}, {"t": "tf", "s": 0, "q": "التنظيم غير الرسمي له قواعد مكتوبة.", "a": 1, "e": "خطأ: لا قواعد مكتوبة له، وينشأ لإشباع حاجات لا يشبعها الرسمي.", "p": 13}, {"t": "tf", "s": 2, "q": "التجميع على أساس الوظيفة هو الأشيع في تقسيم الأنشطة.", "a": 0, "e": "نعم، إنتاج، تمويل، تسويق، أفراد.", "p": 14}, {"t": "tf", "s": 4, "q": "التطوير التنظيمي من مسؤولية الإدارة الوسطى.", "a": 1, "e": "خطأ: وظيفة مستمرة من مسؤولية الإدارة العليا.", "p": 15}, {"t": "tf", "s": 4, "q": "الحرب أو السلم من أسباب إعادة التنظيم الخارجية.", "a": 0, "e": "نعم، ومعها التنمية الاقتصادية والاجتماعية الشاملة وعدم استقرار السوق أو السياسة وندرة الموارد وضعف التعليم.", "p": 15}, {"t": "tf", "s": 3, "q": "أنواع السلطة تشمل الاستشارية والوظيفية وسلطة اللجان.", "a": 0, "e": "نعم، ومعها التنفيذية.", "p": 14}, {"t": "tf", "s": 5, "q": "من مزايا تفويض السلطة أنه يمنع الاختناقات.", "a": 0, "e": "نعم، ويخفف عبء الرؤساء ويفرغهم من الروتين وينمي المرؤوسين.", "p": 15}, {"t": "tf", "s": 5, "q": "يجوز تفويض تحديد الأهداف للمرؤوسين.", "a": 1, "e": "خطأ: تحديد الأهداف مما لا يجوز تفويضه.", "p": 15}, {"t": "tf", "s": 5, "q": "التفويض الناجح يحتاج مديرًا يصبر على الأخطاء.", "a": 0, "e": "نعم: يثق، ويسمع، ويتخلى عن بعض قراراته، ويصبر على الأخطاء.", "p": 15}, {"t": "mc", "s": 0, "q": "التنظيم هو:", "o": ["تقسيم الأعمال إلى إدارات وتوزيعها على الأفراد وتحديد السلطات والمسؤوليات وخطوط الاتصال", "قياس الأداء وتصحيحه", "تحديد الأهداف ومسارات العمل"], "a": 0, "e": "التنظيم: تقسيم الأعمال إلى إدارات، وتوزيعها على الأفراد، وتحديد السلطات والمسؤوليات وخطوط الاتصال.", "p": 13}, {"t": "mc", "s": 0, "q": "الهيكل التنظيمي هو:", "o": ["قائمة بأسماء العاملين فقط", "خطة رقمية لفترة محددة", "إطار عام يحدد من له سلطة على من، ومن مسؤول عمن"], "a": 2, "e": "المفهوم: إطار عام (الهيكل التنظيمي) يحدد من له سلطة على من، ومن مسؤول عمن.", "p": 13}, {"t": "mc", "s": 0, "q": "مهام التنظيم تشمل:", "o": ["تحديد أرباح المنظمة", "تحديد واجبات كل وحدة والعمالة اللازمة ووسائل العمل", "وضع نظام الأجور"], "a": 1, "e": "مهام التنظيم: تحديد واجبات كل وحدة، والعمالة اللازمة، ووسائل العمل، في إطار أهداف المنظمة ومتطلبات البيئة.", "p": 13}, {"t": "mc", "s": 0, "q": "التنظيم الرسمي:", "o": ["يحدد العلاقات الرسمية والهيكل، وله قواعد ووسائل اتصال محددة", "لا قواعد مكتوبة له", "ينشأ لإشباع حاجات لا يشبعها الرسمي"], "a": 0, "e": "الرسمي: يحدد العلاقات الرسمية والهيكل، وقواعده ووسائل اتصاله محددة.", "p": 13}, {"t": "mc", "s": 0, "q": "التنظيم غير الرسمي:", "o": ["ينشأ لإشباع حاجات لا يشبعها الرسمي، ولا قواعد مكتوبة له، ويمكن الاستفادة منه", "يُلغي التنظيم الرسمي", "بديل رسمي عن الهيكل"], "a": 0, "e": "غير الرسمي: ينشأ لإشباع حاجات لا يشبعها الرسمي، لا قواعد مكتوبة، ويمكن الاستفادة منه.", "p": 13}, {"t": "tf", "s": 0, "q": "التنظيم غير الرسمي لا يمكن الاستفادة منه في المنظمة.", "a": 1, "e": "خطأ: الملخص يقول إنه يمكن الاستفادة منه.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «وحدة الهدف» معناه:", "o": ["كل وحدة تساهم في أهداف المنظمة", "رئيس واحد لكل موظف", "عدد محدد من المرؤوسين لكل رئيس"], "a": 0, "e": "وحدة الهدف: كل وحدة تساهم في أهداف المنظمة.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «التخصص» معناه:", "o": ["أقل عدد من المستويات", "الأعمال المتشابهة في وحدة واحدة", "مهمة محددة لكل فرد فترتفع مهارته"], "a": 2, "e": "التخصص: مهمة محددة لكل فرد فترتفع مهارته.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «وحدة الأمر» يعني:", "o": ["أعمال متشابهة في وحدة واحدة", "سلطة بقدر المسؤولية", "رئيس واحد لكل موظف"], "a": 2, "e": "وحدة الأمر: رئيس واحد لكل موظف.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «نطاق الإشراف» يعني:", "o": ["الموازنة بين المركزية واللامركزية", "عدد محدد من المرؤوسين لكل رئيس", "تفويض السلطة دون مسؤولية"], "a": 1, "e": "نطاق الإشراف: عدد محدد من المرؤوسين لكل رئيس.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «توازن السلطة والمسؤولية» يعني:", "o": ["رئيس واحد لكل موظف", "سلطة بقدر المسؤولية", "تكيف مع البيئة دون عدم استقرار"], "a": 1, "e": "توازن السلطة والمسؤولية: سلطة بقدر المسؤولية.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «قصر خطوط السلطة» يعني:", "o": ["شبكة اتصالات واضحة", "أقل عدد من المستويات", "أقل عدد من المرؤوسين"], "a": 1, "e": "قصر خطوط السلطة: أقل عدد من المستويات.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «تفويض السلطة» يعني:", "o": ["تُفوَّض السلطة والمسؤولية معًا", "تُفوَّض المسؤولية لا السلطة", "تُفوَّض السلطة لا المسؤولية"], "a": 2, "e": "تفويض السلطة: تُفوَّض السلطة لا المسؤولية.", "p": 13}, {"t": "tf", "s": 1, "q": "تفويض السلطة يعني تفويض المسؤولية.", "a": 1, "e": "خطأ: تُفوَّض السلطة لا المسؤولية.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «تجميع المتشابه» يعني:", "o": ["مهمة محددة لكل فرد", "الأعمال المتشابهة في وحدة واحدة", "أقل عدد من المستويات"], "a": 1, "e": "تجميع المتشابه: الأعمال المتشابهة في وحدة واحدة.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «المرونة» في التنظيم يعني:", "o": ["لا تعارض ولا ازدواج", "تكيف مع البيئة دون عدم استقرار", "شبكة واضحة تنقل المعلومات"], "a": 1, "e": "المرونة: تكيف مع البيئة دون عدم استقرار.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «التنسيق» يعني:", "o": ["لا تعارض ولا ازدواج", "الموازنة بين المركزية واللامركزية", "عدد محدد من المرؤوسين"], "a": 0, "e": "التنسيق: لا تعارض ولا ازدواج.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «فعالية الاتصالات» يعني:", "o": ["أقل عدد من المستويات", "رئيس واحد لكل موظف", "شبكة واضحة تنقل المعلومات"], "a": 2, "e": "فعالية الاتصالات: شبكة واضحة تنقل المعلومات.", "p": 13}, {"t": "mc", "s": 1, "q": "مبدأ «المركزية واللامركزية» يعني:", "o": ["الموازنة بين تركيز السلطة وتوزيعها", "تفويض المسؤولية", "تحديد عدد المرؤوسين"], "a": 0, "e": "المركزية واللامركزية: الموازنة بين تركيز السلطة وتوزيعها.", "p": 13}, {"t": "mc", "s": 1, "q": "نطاق الإشراف (ضيق أو واسع) يتوقف على:", "o": ["عدد الإدارات فقط", "حجم أرباح المنظمة", "قدرات الرئيس والمرؤوسين وتعقد العمل وروتينيته واستقرار المواقف"], "a": 2, "e": "يتوقف على: قدرات الرئيس والمرؤوسين، تعقد العمل وروتينيته، واستقرار المواقف.", "p": 13}, {"t": "tf", "s": 1, "q": "نطاق الإشراف الواسع أنسب دائمًا من الضيق.", "a": 1, "e": "خطأ: يتوقف على قدرات الرئيس والمرؤوسين، وتعقد العمل وروتينيته، واستقرار المواقف.", "p": 13}, {"t": "mc", "s": 1, "q": "عدد مبادئ التنظيم المذكورة في الملخص:", "o": ["١٤ مبدأ", "١٢ مبدأ", "٨ مبادئ"], "a": 1, "e": "المبادئ المذكورة اثنا عشر مبدأ، منها وحدة الهدف والتخصص ووحدة الأمر ونطاق الإشراف.", "p": 13}, {"t": "mc", "s": 2, "q": "أشيع أسس تجميع الأنشطة:", "o": ["المنتج", "الوظيفة (إنتاج، تمويل، تسويق، أفراد)", "المناطق الجغرافية"], "a": 1, "e": "الوظيفة هي الأساس الأشيع للتجميع.", "p": 14}, {"t": "mc", "s": 2, "q": "تقسيم المنشأة إلى سيارات ركوب وأتوبيسات وجرارات هو تجميع على أساس:", "o": ["العملاء", "المنتج", "الوظيفة"], "a": 1, "e": "المنتج: مثال المنشآت الكبيرة (سيارات ركوب، أتوبيسات، جرارات).", "p": 14}, {"t": "mc", "s": 2, "q": "تقسيم ملابس رجال وسيدات وأطفال هو تجميع على أساس:", "o": ["العملاء", "المنتج", "مراحل الإنتاج"], "a": 0, "e": "العملاء: مثال ملابس رجال، سيدات، أطفال.", "p": 14}, {"t": "mc", "s": 2, "q": "نشاط محلي أو دولي متعدد هو تجميع على أساس:", "o": ["الوظيفة", "مراحل العمليات", "المناطق الجغرافية"], "a": 2, "e": "المناطق الجغرافية: نشاط محلي أو دولي متعدد.", "p": 14}, {"t": "mc", "s": 2, "q": "التجميع حسب مراحل التصنيع هو أساس:", "o": ["المنتج", "مراحل الإنتاج/العمليات", "العملاء"], "a": 1, "e": "مراحل الإنتاج/العمليات: حسب مراحل التصنيع.", "p": 14}, {"t": "mc", "s": 2, "q": "في أنماط التنظيم، المنظمة التي تنتج منتجًا واحدًا يكون هيكلها:", "o": ["بسيطًا", "وظيفيًا", "حسب الأسواق والمنتجات"], "a": 0, "e": "جدول الأنماط: منتج واحد ← هيكل بسيط؛ خط وحيد ← وظيفي؛ خطوط متعددة ← حسب الأسواق والمنتجات.", "p": 14}, {"t": "mc", "s": 2, "q": "الهيكل «الوظيفي» في جدول أنماط التنظيم يقابل:", "o": ["خطوط متعددة", "منتج واحد", "خط وحيد (متكامل متوسط)"], "a": 2, "e": "الأنماط: صغير (منتج واحد)، متكامل متوسط (خط وحيد)، متنوع (خطوط متعددة).", "p": 14}, {"t": "mc", "s": 2, "q": "في المنظمة المتنوعة، تكون الرقابة:", "o": ["موضوعية", "شخصية", "شخصية للمهم"], "a": 0, "e": "الرقابة: شخصية في الصغير، شخصية للمهم في المتكامل المتوسط، موضوعية في المتنوع.", "p": 14}, {"t": "tf", "s": 2, "q": "في المنظمة الصغيرة يكون التقييم بمعايير موضوعية.", "a": 1, "e": "خطأ: التقييم في الصغير ملاحظة شخصية، وفي المتكامل المتوسط بداية الموضوعية، وفي المتنوع معايير موضوعية.", "p": 14}, {"t": "mc", "s": 2, "q": "البحوث في المنظمة المتنوعة تكون:", "o": ["تنظيم رسمي فقط", "حسب المالك", "رسمية مستمرة"], "a": 2, "e": "البحوث: حسب المالك (صغير)، تنظيم رسمي (متوسط)، رسمي مستمر (متنوع).", "p": 14}, {"t": "mc", "s": 3, "q": "الخطوة الأولى في خطوات التنظيم التسع:", "o": ["تحديد الأنشطة اللازمة", "رسم الهيكل", "تحديد الهدف العام والفرعية"], "a": 2, "e": "الترتيب يبدأ بتحديد الهدف العام والفرعية، ثم تحديد الأنشطة اللازمة، ثم تحليل الأنشطة إلى أعمال.", "p": 14}, {"t": "mc", "s": 3, "q": "الخطوة السابعة في خطوات التنظيم:", "o": ["المتابعة والرقابة", "وضع الدليل التنظيمي", "رسم الهيكل (الخريطة التنظيمية)"], "a": 2, "e": "٦ السلطات والمسؤوليات والتنسيق، ٧ رسم الهيكل، ٨ وضع الدليل التنظيمي، ٩ المتابعة والرقابة.", "p": 14}, {"t": "mc", "s": 3, "q": "آخر خطوة في التنظيم:", "o": ["تجميع الأنشطة في تقسيمات", "وضع الدليل التنظيمي", "المتابعة والرقابة"], "a": 2, "e": "الخطوة التاسعة: المتابعة والرقابة.", "p": 14}, {"t": "mc", "s": 3, "q": "عدد خطوات التنظيم في الملخص:", "o": ["خمس خطوات", "تسع خطوات", "سبع خطوات"], "a": 1, "e": "تسع خطوات من تحديد الهدف العام إلى المتابعة والرقابة.", "p": 14}, {"t": "mc", "s": 3, "q": "السلطة التي تعني إصدار أوامر ملزمة في كل المجالات:", "o": ["الوظيفية", "الاستشارية", "التنفيذية"], "a": 2, "e": "التنفيذية: إصدار أوامر ملزمة في كل المجالات.", "p": 14}, {"t": "mc", "s": 3, "q": "السلطة الاستشارية تعني:", "o": ["سلطة تمارسها لجنة", "نصح غير ملزم", "إصدار أوامر ملزمة"], "a": 1, "e": "الاستشارية: نصح غير ملزم.", "p": 14}, {"t": "mc", "s": 3, "q": "السلطة الوظيفية مصدرها:", "o": ["لجنة تنفيذية", "الخدمة التخصصية للإدارات الأخرى", "المنصب الأعلى"], "a": 1, "e": "الوظيفية: من الخدمة التخصصية للإدارات الأخرى.", "p": 14}, {"t": "mc", "s": 3, "q": "سلطة اللجان تمارسها:", "o": ["مجلس الإدارة حصريًا", "لجنة تنفيذية أو استشارية", "مدير واحد فقط"], "a": 1, "e": "سلطة اللجان: تمارسها لجنة تنفيذية أو استشارية.", "p": 14}, {"t": "tf", "s": 3, "q": "السلطة غير الملزمة هي الاستشارية.", "a": 0, "e": "نعم، الاستشارية نصح غير ملزم.", "p": 14}, {"t": "mc", "s": 3, "q": "الفرق بين اللامركزية والتفويض:", "o": ["اللامركزية تتم بقواعد تشريعية، أما التفويض فمنحة من الرئيس ويظل مسؤولًا", "التفويض يتم بقواعد تشريعية، واللامركزية منحة", "لا فرق بينهما"], "a": 0, "e": "اللامركزية تتم بقواعد تشريعية، أما التفويض فمنحة من الرئيس ويظل مسؤولًا.", "p": 14}, {"t": "mc", "s": 4, "q": "التطوير التنظيمي هو:", "o": ["إجراء مؤقت يقوم به المشرفون", "وظيفة مستمرة من مسؤولية الإدارة العليا لرفع الكفاءة التنظيمية وابتكار أنماط جديدة", "تغيير في شكل الهيكل فقط"], "a": 1, "e": "التطوير التنظيمي: وظيفة مستمرة من مسؤولية الإدارة العليا لرفع الكفاءة التنظيمية وابتكار أنماط جديدة.", "p": 15}, {"t": "mc", "s": 4, "q": "منطق التطوير التنظيمي هو التغيير في:", "o": ["الأجور والحوافز", "المفاهيم لا الشكل فقط", "الشكل لا المفاهيم"], "a": 1, "e": "منطقه التغيير في المفاهيم لا الشكل فقط.", "p": 15}, {"t": "mc", "s": 4, "q": "من أهداف التطوير التنظيمي:", "o": ["تقليل التواصل بين الإدارات", "زيادة عدد المستويات الإدارية", "تنظيم متجدد وكفاءة أعلى وتعاون وتكامل وتطوير الإجراءات والقرارات وتغيير السلوك"], "a": 2, "e": "أهدافه: تنظيم متجدد، كفاءة أعلى، تعاون وتكامل، تطوير الإجراءات والقرارات، تغيير السلوك.", "p": 15}, {"t": "mc", "s": 4, "q": "من شروط التطوير التنظيمي:", "o": ["خطة شاملة ودعم الإدارة العليا وارتباطه بالأهداف واعتباره استثمارًا طويل الأجل", "أن يكون سريعًا وغير مكلف", "أن يقوم به العاملون دون إدارة"], "a": 0, "e": "شروطه: خطة شاملة، دعم الإدارة العليا، ارتباطه بالأهداف، واعتباره استثمارًا طويل الأجل.", "p": 15}, {"t": "mc", "s": 4, "q": "نلجأ إلى التطوير التنظيمي عند:", "o": ["تغيير الاستراتيجية أو الهيكل أو المناخ، أو للتكيف مع وضع جديد", "تغيير المدير فقط", "انتهاء السنة المالية فقط"], "a": 0, "e": "نلجأ إليه عند تغيير الاستراتيجية أو الهيكل أو المناخ، أو للتكيف مع وضع جديد.", "p": 15}, {"t": "mc", "s": 4, "q": "من أسباب إعادة التنظيم الداخلية:", "o": ["الحرب أو السلم", "ندرة الموارد وضعف التعليم", "تعثر انسياب العمل وتضارب الاختصاصات"], "a": 2, "e": "الداخلية: تعثر انسياب العمل وتضارب الاختصاصات، تعقد الاتصال واختلال نطاق الإشراف، بطء القرارات وضعف الأداء، إدخال أجهزة حديثة.", "p": 15}, {"t": "mc", "s": 4, "q": "من أسباب إعادة التنظيم الخارجية:", "o": ["بطء القرارات وضعف الأداء", "عدم استقرار السوق أو السياسة", "إدخال أجهزة حديثة"], "a": 1, "e": "الخارجية: تنمية اقتصادية واجتماعية شاملة، الحرب أو السلم، عدم استقرار السوق أو السياسة، ندرة الموارد وضعف التعليم.", "p": 15}, {"t": "tf", "s": 4, "q": "إدخال أجهزة حديثة من أسباب إعادة التنظيم الخارجية.", "a": 1, "e": "خطأ: إدخال أجهزة حديثة سبب داخلي.", "p": 15}, {"t": "mc", "s": 4, "q": "تعقد الاتصال واختلال نطاق الإشراف سبب:", "o": ["خارجي لإعادة التنظيم", "من أسباب التفويض", "داخلي لإعادة التنظيم"], "a": 2, "e": "من الأسباب الداخلية لإعادة التنظيم.", "p": 15}, {"t": "mc", "s": 5, "q": "تفويض السلطة هو:", "o": ["إعطاء حق اتخاذ القرار لشخص موثوق به", "إلغاء سلطة الرئيس", "إعطاء المسؤولية كاملة للمرؤوس"], "a": 0, "e": "تفويض السلطة: إعطاء حق اتخاذ القرار لشخص موثوق به.", "p": 15}, {"t": "mc", "s": 5, "q": "أنواع تفويض السلطة:", "o": ["رسمي مكتوب، وضمني", "مركزي ولامركزي", "تنفيذي واستشاري"], "a": 0, "e": "أنواعه: رسمي مكتوب، وضمني.", "p": 15}, {"t": "mc", "s": 5, "q": "من مزايا التفويض:", "o": ["يقلل مهارات المرؤوسين", "يزيد عبء الرئيس", "يمنع الاختناقات ويخفف عبء الرؤساء ويفرغهم من الروتين وينمي المرؤوسين"], "a": 2, "e": "مزاياه: يمنع الاختناقات، يخفف عبء الرؤساء، يفرغهم من الروتين، وينمي المرؤوسين.", "p": 15}, {"t": "mc", "s": 5, "q": "أي مما يلي لا يجوز تفويضه؟", "o": ["إعداد تقرير فرعي", "تحديد الأهداف", "توزيع المهام اليومية"], "a": 1, "e": "لا يجوز تفويض: تحديد الأهداف، قرارات الهيكل، نظام الأجور والحوافز، معدلات الأداء، الحفاظ على الروح المعنوية، والمهام الرسمية.", "p": 15}, {"t": "tf", "s": 5, "q": "نظام الأجور والحوافز يمكن تفويضه للمرؤوسين.", "a": 1, "e": "خطأ: من الأمور التي لا يجوز تفويضها.", "p": 15}, {"t": "mc", "s": 5, "q": "لا يجوز التفويض في:", "o": ["ما هو روتيني ومتكرر", "ما يخص المهام الفرعية", "ما يفوق قدرات المرؤوسين أو يخالف القانون أو يمنع مصدره إعادة تفويضه"], "a": 2, "e": "لا يجوز التفويض لما يفوق قدرات المرؤوسين، أو يخالف القانون، أو يمنع مصدره إعادة تفويضه.", "p": 15}, {"t": "mc", "s": 5, "q": "من قواعد الرقابة على التفويض:", "o": ["وضوح ودقة التفويض ومناقشته، والتأكد من قدرة المرؤوس، والتفويض على جرعات", "التفويض مرة واحدة لكل المهام", "توبيخ المرؤوس عند أول خطأ"], "a": 0, "e": "الرقابة على التفويض: وضوح ودقة التفويض ومناقشته؛ التأكد من قدرة المرؤوس والتفويض على جرعات؛ متابعة قريبة في البداية دون توبيخ عند الخطأ.", "p": 15}, {"t": "tf", "s": 5, "q": "ينجح التفويض مع مدير يثق ويسمع ويتخلى عن بعض قراراته ويصبر على الأخطاء.", "a": 0, "e": "نعم، هذه خلاصة الملخص في التفويض.", "p": 15}, {"t": "mc", "s": 5, "q": "المتابعة القريبة في البداية عند التفويض تكون:", "o": ["مع توبيخ فوري عند الخطأ", "دون توبيخ عند الخطأ", "بعد انتهاء المهمة فقط"], "a": 1, "e": "متابعة قريبة في البداية، دون توبيخ عند الخطأ.", "p": 15}, {"t": "mc", "s": 2, "q": "في جدول أنماط التنظيم، المنظمة المتنوعة (خطوط متعددة) يكون توزيعها:", "o": ["قنوات محددة", "شبكة متعددة", "قناة وحيدة"], "a": 1, "e": "التوزيع: قناة وحيدة (صغير)، قنوات محددة (متكامل متوسط)، شبكة متعددة (متنوع).", "p": 14}, {"t": "mc", "s": 5, "q": "إذا اختنقت القرارات عند المدير، فالحل كما في مواقف الملخص:", "o": ["تفويض السلطة", "زيادة الرقابة", "تغيير المعيار"], "a": 0, "e": "موقف: اختناق القرارات عند المدير ← الحل تفويض السلطة.", "p": 24}]}, {"id": 5, "name": "الفصل الخامس: القيادة", "sections": ["القيادة والقوة وأنواع القوة", "دور القائد ومهاراته والمدير مقابل القائد", "نظريات القيادة", "أنماط القيادة", "التحفيز"], "questions": [{"t": "tf", "s": 0, "q": "القيادة عملية مستمرة وليست حالة لحظية.", "a": 0, "e": "نعم: القيادة قدرة على التأثير والتحفيز، وهي عملية مستمرة.", "p": 16}, {"t": "tf", "s": 0, "q": "السلطة شكل من القوة المشروعة.", "a": 0, "e": "نعم، هذا تعريف الملخص.", "p": 16}, {"t": "tf", "s": 0, "q": "قوة الخبرة مصدرها المنصب التنظيمي.", "a": 1, "e": "خطأ: قوة الخبرة مصدرها المعرفة والمهارة، والمنصب مصدر القوة المشروعة.", "p": 16}, {"t": "tf", "s": 2, "q": "نظرية السمات ترى أن الموقف هو الذي يصنع القائد.", "a": 1, "e": "خطأ: هذا رأي النظرية الموقفية. السمات ترى أن القيادة ترتبط بسمات جسمانية وعقلية ونفسية واجتماعية.", "p": 17}, {"t": "tf", "s": 2, "q": "النظرية الوظيفية ترى أن أكثر من عضو قد يقوم بالقيادة.", "a": 0, "e": "نعم: القيادة أداء ما يساعد الجماعة على أهدافها، وقد يقوم بها أكثر من عضو.", "p": 17}, {"t": "tf", "s": 3, "q": "القيادة الحرة هي الأنسب في الطوارئ.", "a": 1, "e": "خطأ: المتسلطة هي التي تنجح في الطوارئ وضيق الوقت.", "p": 17}, {"t": "tf", "s": 1, "q": "سلطة القائد مفروضة على الجماعة من أعلى.", "a": 1, "e": "خطأ: هذا وصف سلطة المدير؛ القائد سلطته مستمدة من الجماعة.", "p": 16}, {"t": "tf", "s": 4, "q": "الحافز وسيلة لإشباع الحاجة.", "a": 0, "e": "نعم، وهو شيء خارجي يجذب العامل.", "p": 18}, {"t": "tf", "s": 4, "q": "تقييم نظام التحفيز يتم مرة واحدة عند وضعه فقط.", "a": 1, "e": "خطأ: من مقوماته تقييم النظام دوريًا ومرونته حسب تغير الحاجات.", "p": 18}, {"t": "tf", "s": 0, "q": "قوة المكافأة مصدرها العقاب.", "a": 1, "e": "خطأ: العقاب مصدر القوة القسرية؛ المكافأة منح العلاوات والترقيات والتقدير.", "p": 16}, {"t": "mc", "s": 0, "q": "القيادة في الملخص هي:", "o": ["إصدار أوامر ملزمة من المنصب", "القدرة على التأثير في الآخرين وتحفيزهم لتحقيق الأهداف، وهي عملية مستمرة", "توزيع الموارد المالية"], "a": 1, "e": "القيادة: القدرة على التأثير في الآخرين وتحفيزهم لتحقيق الأهداف، وهي عملية مستمرة.", "p": 16}, {"t": "mc", "s": 0, "q": "القوة هي:", "o": ["شكل من القوة المشروعة", "القدرة على التأثير وفرض النفوذ", "منصب إداري"], "a": 1, "e": "القوة: القدرة على التأثير وفرض النفوذ. والسلطة شكل من القوة المشروعة.", "p": 16}, {"t": "mc", "s": 0, "q": "السلطة في العلاقة بالقوة:", "o": ["شكل من القوة المشروعة", "مرادف للقوة الشخصية", "نقيض القوة"], "a": 0, "e": "السلطة: شكل من القوة المشروعة.", "p": 16}, {"t": "mc", "s": 0, "q": "من قسّم القوة إلى قوة وظيفة وقوة شخصية؟", "o": ["ماكجريجور", "مينتزبرج", "فرنش ورافين"], "a": 2, "e": "فرنش ورافين قسّما القوة إلى قوة وظيفة وقوة شخصية.", "p": 16}, {"t": "mc", "s": 0, "q": "القوة المشروعة مصدرها:", "o": ["الصفات الشخصية", "المنصب التنظيمي لا الشخص", "التحكم في المعلومات"], "a": 1, "e": "المشروعة: المنصب التنظيمي لا الشخص.", "p": 16}, {"t": "mc", "s": 0, "q": "قوة المكافأة مصدرها:", "o": ["الوصول للمعلومات", "العقاب", "منح العلاوات والترقيات والتقدير"], "a": 2, "e": "المكافأة: منح العلاوات والترقيات والتقدير.", "p": 16}, {"t": "mc", "s": 0, "q": "القوة القسرية مصدرها:", "o": ["العقاب: التوبيخ والخصم والفصل", "العلاقات الشخصية", "المعرفة والمهارة"], "a": 0, "e": "القسرية: العقاب (التوبيخ، الخصم، الفصل).", "p": 16}, {"t": "mc", "s": 0, "q": "التحكم في الموارد وتوزيعها يمثل قوة:", "o": ["الموارد", "المرجعية", "المعلومات"], "a": 0, "e": "قوة الموارد: التحكم في الموارد وتوزيعها.", "p": 16}, {"t": "mc", "s": 0, "q": "قوة المرجعية مصدرها:", "o": ["الصفات الشخصية التي تثير الإعجاب والولاء", "المنصب", "العقاب"], "a": 0, "e": "المرجعية: الصفات الشخصية التي تثير الإعجاب والولاء.", "p": 16}, {"t": "mc", "s": 0, "q": "قوة الخبرة مصدرها:", "o": ["المنصب التنظيمي", "من تعرف داخل المنظمة", "المعرفة والمهارة"], "a": 2, "e": "الخبرة: المعرفة والمهارة.", "p": 16}, {"t": "mc", "s": 0, "q": "قوة المعلومات مصدرها:", "o": ["الوصول للمعلومات والتحكم فيها", "العقاب والثواب", "المنصب"], "a": 0, "e": "المعلومات: الوصول للمعلومات والتحكم فيها.", "p": 16}, {"t": "mc", "s": 0, "q": "قوة العلاقات مصدرها:", "o": ["المنصب التنظيمي", "من تعرف داخل المنظمة وخارجها", "المعرفة التخصصية"], "a": 1, "e": "العلاقات: من تعرف داخل المنظمة وخارجها.", "p": 16}, {"t": "tf", "s": 0, "q": "عدد أنواع القوة المذكورة في الملخص ثمانية.", "a": 0, "e": "نعم: المشروعة، المكافأة، القسرية، الموارد، المرجعية، الخبرة، المعلومات، العلاقات.", "p": 16}, {"t": "tf", "s": 0, "q": "القوة المرجعية تنبع من المنصب التنظيمي.", "a": 1, "e": "خطأ: المرجعية من الصفات الشخصية، والقوة المشروعة هي التي تنبع من المنصب.", "p": 16}, {"t": "mc", "s": 1, "q": "من أدوار القائد:", "o": ["تحقيق استقرار الأفراد وتحفيزهم، والتكيف مع المتغيرات، وحل الصراعات", "وضع نظام الأجور فقط", "مراقبة الحضور والانصراف"], "a": 0, "e": "أدوار القائد: تحقيق استقرار الأفراد وتحفيزهم؛ التكيف مع المتغيرات وتطوير أساليب العمل؛ حل الصراعات ومعالجة الاختلافات.", "p": 16}, {"t": "mc", "s": 1, "q": "المهارة المفاهيمية عند القائد تعني:", "o": ["استيعاب مجمل النشاط", "معرفة أساليب العمل", "فهم الدوافع والتأثير"], "a": 0, "e": "المفاهيمية: استيعاب مجمل النشاط. الإنسانية: فهم الدوافع والتأثير. الفنية: معرفة أساليب العمل.", "p": 16}, {"t": "mc", "s": 1, "q": "مهارة القائد الإنسانية تعني:", "o": ["معرفة أساليب العمل", "فهم الدوافع والتأثير", "استيعاب مجمل النشاط"], "a": 1, "e": "الإنسانية: فهم الدوافع والتأثير.", "p": 16}, {"t": "mc", "s": 1, "q": "سلطة المدير (الرئاسة) مستمدة من:", "o": ["الجماعة", "الصفات الشخصية", "المنصب ومفوضة من أعلى"], "a": 2, "e": "المدير: سلطته من المنصب ومفوضة من أعلى، ومفروض على الجماعة.", "p": 16}, {"t": "mc", "s": 1, "q": "سلطة القائد مستمدة من:", "o": ["القوانين فقط", "الجماعة", "المنصب الإداري"], "a": 1, "e": "القائد: سلطته مستمدة من الجماعة، ومنها وإليها.", "p": 16}, {"t": "mc", "s": 1, "q": "أساس التعامل عند المدير (الرئاسة):", "o": ["التفاعل والإقناع", "التحفيز الداخلي", "الخوف والثواب والعقاب"], "a": 2, "e": "المدير: الخوف والثواب والعقاب. القائد: التفاعل والإقناع.", "p": 16}, {"t": "tf", "s": 1, "q": "الجماعة عند القائد تحدد أهدافها وتتماسك.", "a": 0, "e": "نعم، بينما المدير قد يفرّق الجماعة ويتباعد عنها.", "p": 16}, {"t": "mc", "s": 2, "q": "نظرية السمات ترى أن القيادة ترتبط بسمات:", "o": ["مادية وتقنية", "جسمانية وعقلية ونفسية واجتماعية", "اقتصادية وسياسية"], "a": 1, "e": "السمات: جسمانية (صحة، حيوية)، عقلية (ذكاء، ابتكار)، نفسية (ثبات، إقناع)، اجتماعية (مراعاة الجماعة).", "p": 17}, {"t": "mc", "s": 2, "q": "النظرية الموقفية ترى أن:", "o": ["الموقف هو الذي يصنع القائد؛ قد يقود في موقف ولا يقود في آخر", "صفات القائد هبات طبيعية", "القائد يولد ولا يصنع"], "a": 0, "e": "الموقفية: الموقف هو الذي يصنع القائد.", "p": 17}, {"t": "mc", "s": 2, "q": "نظرية الرجل العظيم ترى أن:", "o": ["الموقف يصنع القائد", "القائد يولد ولا يصنع، وصفاته هبات طبيعية", "أكثر من عضو يمكن أن يقوم بالقيادة"], "a": 1, "e": "الرجل العظيم: القائد يولد ولا يصنع، وصفاته هبات طبيعية.", "p": 17}, {"t": "mc", "s": 2, "q": "النظرية التي ترى أن القيادة أداء ما يساعد الجماعة على أهدافها وقد يقوم بها أكثر من عضو:", "o": ["السمات", "الموقفية", "الوظيفية"], "a": 2, "e": "الوظيفية: القيادة أداء ما يساعد الجماعة على أهدافها، وقد يقوم بها أكثر من عضو.", "p": 17}, {"t": "tf", "s": 2, "q": "من سمات القائد في نظرية السمات: الصحة والحيوية والذكاء والابتكار والثبات والإقناع.", "a": 0, "e": "نعم، هذه السمات الجسمانية والعقلية والنفسية.", "p": 17}, {"t": "mc", "s": 2, "q": "نظرية «القائد يولد ولا يصنع» هي:", "o": ["الموقفية", "الوظيفية", "الرجل العظيم"], "a": 2, "e": "الرجل العظيم: القائد يولد ولا يصنع.", "p": 17}, {"t": "mc", "s": 3, "q": "القيادة الديمقراطية تعني:", "o": ["تشاور ومشاركة في القرار", "قائد سلبي وحرية كاملة", "القائد يقرر وحده دون تفسير"], "a": 0, "e": "الديمقراطية: تشاور ومشاركة في القرار.", "p": 17}, {"t": "mc", "s": 3, "q": "نتيجة القيادة الديمقراطية:", "o": ["عشوائية وقلة إنتاج", "معنويات وولاء، لكن بطء ولا تناسب الطوارئ", "معنويات منخفضة واعتماد كامل على القائد"], "a": 1, "e": "الديمقراطية: معنويات وولاء، لكن بطء ولا تناسب الطوارئ.", "p": 17}, {"t": "mc", "s": 3, "q": "القيادة الديمقراطية تنجح مع:", "o": ["المدربين والمحفزين والخبراء", "الطوارئ وضيق الوقت", "مرؤوسين ضعيفي التدريب"], "a": 0, "e": "تنجح مع المدربين والمحفزين والخبراء.", "p": 17}, {"t": "mc", "s": 3, "q": "القيادة الحرة تعني:", "o": ["تشاور ومشاركة في القرار", "القائد يقرر وحده دون تفسير", "قائد سلبي وحرية كاملة ورقابة محدودة"], "a": 2, "e": "الحرة: قائد سلبي وحرية كاملة ورقابة محدودة.", "p": 17}, {"t": "mc", "s": 3, "q": "نتيجة القيادة الحرة:", "o": ["اعتماد كامل على القائد", "معنويات مرتفعة وانضباط", "قد تنمي المبادرة، لكن عشوائية وقلة إنتاج"], "a": 2, "e": "الحرة: قد تنمي المبادرة، لكن عشوائية وقلة إنتاج.", "p": 17}, {"t": "mc", "s": 3, "q": "القيادة الحرة تنجح مع:", "o": ["مرؤوسين عاليي التأهيل وخبرتهم أعلى", "الطوارئ فقط", "مرؤوسين ضعيفي النظام"], "a": 0, "e": "تنجح مع مرؤوسين عاليي التأهيل وخبرتهم أعلى.", "p": 17}, {"t": "mc", "s": 3, "q": "القيادة المتسلطة تعني:", "o": ["حرية كاملة للمرؤوسين", "مشاركة الجماعة في القرار", "القائد يقرر وحده دون تفسير"], "a": 2, "e": "المتسلطة: القائد يقرر وحده دون تفسير.", "p": 17}, {"t": "mc", "s": 3, "q": "نتيجة القيادة المتسلطة:", "o": ["مبادرة عالية", "معنويات منخفضة واعتماد كامل عليه وغياب ومقاومة سلبية", "معنويات مرتفعة وولاء"], "a": 1, "e": "المتسلطة: معنويات منخفضة، اعتماد كامل عليه، غياب، ومقاومة سلبية.", "p": 17}, {"t": "mc", "s": 3, "q": "القيادة المتسلطة تنجح في:", "o": ["الطوارئ وضيق الوقت وضعف النظام وضعف التدريب", "الفرق عالية التأهيل", "المواقف التي تحتاج ابتكارًا"], "a": 0, "e": "تنجح في الطوارئ وضيق الوقت وضعف النظام وضعف التدريب.", "p": 17}, {"t": "tf", "s": 3, "q": "القيادة المتسلطة قد تنجح في الطوارئ.", "a": 0, "e": "نعم، ومع ضيق الوقت وضعف النظام وضعف التدريب.", "p": 17}, {"t": "mc", "s": 3, "q": "في النمط الديمقراطي، صانع القرار:", "o": ["الجماعة وحدها", "القائد مع الجماعة", "القائد وحده"], "a": 1, "e": "صانع القرار: المتسلطة ← القائد، الحرة ← الجماعة، الديمقراطية ← القائد مع الجماعة.", "p": 17}, {"t": "mc", "s": 3, "q": "في النمط المتسلط، المعنويات/الانضباط:", "o": ["عشوائية", "مرتفعة", "منخفضة"], "a": 2, "e": "المعنويات/الانضباط: منخفضة في المتسلطة، عشوائية في الحرة، مرتفعة في الديمقراطية.", "p": 17}, {"t": "mc", "s": 3, "q": "في النمط الحر، أثر غياب القائد:", "o": ["أثر محدود", "يستمر العمل", "يتوقف العمل"], "a": 0, "e": "غياب القائد: يتوقف العمل في المتسلطة، أثر محدود في الحرة، يستمر العمل في الديمقراطية.", "p": 17}, {"t": "mc", "s": 3, "q": "القائد الجيد في الملخص:", "o": ["يكيّف أسلوبه حسب الموقف: حاسم في الأزمة، وديمقراطي بعدها", "يلتزم أسلوبًا واحدًا دائمًا", "يعتمد النمط الحر دائمًا"], "a": 0, "e": "القائد الجيد يكيّف أسلوبه حسب الموقف: حاسم في الأزمة، وديمقراطي بعدها.", "p": 17}, {"t": "mc", "s": 3, "q": "من وسائل صنع القائد:", "o": ["زيادة راتبه فقط", "منحه منصبًا إداريًا فقط", "تحديد الاحتياجات التدريبية والتشجيع على التعبير والتدريب على التأثير وتحمل المسؤولية"], "a": 2, "e": "كيف نصنع القائد: تحديد الاحتياجات التدريبية؛ التشجيع على التعبير والتدريب على التأثير وتحمل المسؤولية؛ النصح عند الضرورة والإشادة عند الإنجاز.", "p": 17}, {"t": "tf", "s": 3, "q": "من وسائل صنع القائد: النصح عند الضرورة والإشادة عند الإنجاز.", "a": 0, "e": "نعم، هذه ثالث وسيلة في الملخص.", "p": 17}, {"t": "mc", "s": 4, "q": "التحفيز في الملخص يقوم على:", "o": ["نظام الأجور فقط", "الرقابة الصارمة", "نظام الاتصالات ونظام الحوافز"], "a": 2, "e": "العنصر البشري محرك العملية الإدارية، والعلاقات الإنسانية قوة دفع تعتمد على نظام الاتصالات ونظام الحوافز.", "p": 18}, {"t": "mc", "s": 4, "q": "الاتصال الجيد الذي يحسن الأداء هو الاتصال:", "o": ["في اتجاه واحد من الإدارة للعاملين", "الرسمي المكتوب فقط", "في اتجاهين يبين روابط وفهمًا للأفكار والمشكلات"], "a": 2, "e": "الاتصال الجيد في اتجاهين يبين روابط وفهمًا للأفكار والمشكلات، فيتحسن الأداء.", "p": 18}, {"t": "mc", "s": 4, "q": "الدافع هو:", "o": ["نظام مكافآت مالي", "قوة داخلية تنبع من الإنسان وتخلق الرغبة في العمل", "شيء خارجي يجذب العامل"], "a": 1, "e": "الدافع: قوة داخلية تنبع من الإنسان، ويخلق الرغبة في العمل.", "p": 18}, {"t": "mc", "s": 4, "q": "الحافز هو:", "o": ["شيء خارجي يجذب العامل، ووسيلة لإشباع الحاجة", "رقابة على الأداء", "قوة داخلية في الإنسان"], "a": 0, "e": "الحافز: شيء خارجي يجذبه، ووسيلة لإشباع الحاجة.", "p": 18}, {"t": "tf", "s": 4, "q": "الدافع شيء خارجي والحافز داخلي.", "a": 1, "e": "خطأ: الدافع داخلي والحافز خارجي.", "p": 18}, {"t": "mc", "s": 4, "q": "كلما توافق الحافز مع الدافع:", "o": ["قلّت فعاليته", "زادت فعاليته", "لم يتأثر الأداء"], "a": 1, "e": "كلما توافق الحافز مع الدافع زادت فعاليته.", "p": 18}, {"t": "mc", "s": 4, "q": "من مؤشرات ضعف التحفيز:", "o": ["زيادة الإنتاجية", "انخفاض الشكاوى", "ارتفاع الغياب وترك العمل وزيادة الشكاوى والحوادث وانخفاض الإنتاجية والجودة"], "a": 2, "e": "المؤشرات: ارتفاع الغياب وترك العمل؛ زيادة الشكاوى والحوادث والإصابات؛ انخفاض الإنتاجية والجودة.", "p": 18}, {"t": "tf", "s": 4, "q": "من مؤشرات ضعف التحفيز ارتفاع الغياب وترك العمل.", "a": 0, "e": "نعم، ومعها زيادة الشكاوى والحوادث والإصابات وانخفاض الإنتاجية والجودة.", "p": 18}, {"t": "mc", "s": 4, "q": "الخطوة الأولى في مقومات نظام التحفيز:", "o": ["التعرف على دوافع العاملين وترتيب أولوياتها", "تقييم النظام دوريًا", "تحديد قيمة الحوافز"], "a": 0, "e": "الترتيب يبدأ بالتعرف على دوافع العاملين وترتيب أولوياتها.", "p": 18}, {"t": "mc", "s": 4, "q": "بعد اختيار حوافز تتفق مع الدوافع تأتي خطوة:", "o": ["الإفصاح عن النظام", "سرعة تقديم الحافز", "تحديد معايير وشروط المنح"], "a": 2, "e": "الترتيب: التعرف على الدوافع ← اختيار حوافز تتفق معها ← تحديد معايير وشروط المنح ← تحديد قيمة الحوافز وأنواعها ← الإفصاح عن النظام وضمان قبوله ← سرعة التقديم ← التقييم الدوري ← المرونة.", "p": 18}, {"t": "mc", "s": 4, "q": "عدد مقومات نظام التحفيز:", "o": ["سبعة", "ثمانية", "خمسة"], "a": 1, "e": "ثمانية مقومات كما في الملخص.", "p": 18}, {"t": "tf", "s": 4, "q": "من مقومات نظام التحفيز سرعة تقديم الحافز وقت استحقاقه.", "a": 0, "e": "نعم، ومعها الإفصاح عن النظام وضمان قبوله وتقييمه دوريًا ومرونته حسب تغير الحاجات.", "p": 18}, {"t": "mc", "s": 4, "q": "آخر مقومات نظام التحفيز:", "o": ["مرونته حسب تغير الحاجات", "تقييم النظام دوريًا", "سرعة تقديم الحافز"], "a": 0, "e": "الثامن والأخير: مرونته حسب تغير الحاجات.", "p": 18}, {"t": "mc", "s": 4, "q": "الملخص يربط التحفيز بنظريات:", "o": ["تايلور وفايول", "ماسلو وهيرزبرج وماكجريجور من الفصل الأول", "بورتر ودراكر"], "a": 1, "e": "اربط بين الفصول: نظريات ماسلو وهيرزبرج وماكجريجور (الفصل الأول) تفسر دوافع العاملين التي يُبنى عليها نظام الحوافز.", "p": 18}, {"t": "tf", "s": 4, "q": "من مقومات نظام التحفيز الإفصاح عن النظام وضمان قبوله.", "a": 0, "e": "نعم، هذا المقوم الخامس.", "p": 18}, {"t": "mc", "s": 4, "q": "زيادة الشكاوى والحوادث والإصابات تُعد:", "o": ["دليلًا على قوة التحفيز", "من مقومات نظام التحفيز", "مؤشرًا على ضعف التحفيز"], "a": 2, "e": "من مؤشرات ضعف التحفيز.", "p": 18}, {"t": "mc", "s": 3, "q": "حريق في المصنع ويلزم قرار فوري، فالأسلوب المناسب كما في مواقف الملخص:", "o": ["حاسم (متسلط) مؤقتًا", "حر تمامًا", "ديمقراطي بتشاور طويل"], "a": 0, "e": "موقف: حريق ويلزم قرار فوري ← أسلوب حاسم (متسلط) مؤقتًا.", "p": 24}, {"t": "mc", "s": 4, "q": "ارتفاع الغياب والشكاوى يعني مراجعة:", "o": ["نظام التحفيز", "الموازنات", "الهيكل التنظيمي"], "a": 0, "e": "موقف: ارتفاع الغياب والشكاوى ← مراجعة نظام التحفيز، لأنها من مؤشرات ضعف التحفيز.", "p": 24}]}, {"id": 6, "name": "الفصل السادس: الرقابة", "sections": ["المفهوم والمفهوم الحديث", "مجالات الرقابة وارتباطها بالتخطيط", "أنواع الرقابة وشروط فعاليتها", "دورة الرقابة ومعاييرها", "الأدوات المساعدة وخصائص الرقابة الفعالة", "مقاومة الرقابة والتغلب عليها"], "questions": [{"t": "tf", "s": 0, "q": "الرقابة هي الوجه الآخر للتخطيط.", "a": 0, "e": "نعم: التخطيط يضع الأهداف والرقابة تقيس التقدم.", "p": 19}, {"t": "tf", "s": 0, "q": "المفهوم الحديث للرقابة يقوم على السايبرنطيقا.", "a": 0, "e": "نعم: الرقابة عن طريق الاتصالات الفعالة.", "p": 19}, {"t": "tf", "s": 2, "q": "الرقابة الخارجية تتم داخل المنظمة بالتدرج الرئاسي.", "a": 1, "e": "خطأ: الخارجية تقوم بها أجهزة مستقلة؛ والداخلية هي التي تتم داخل المنظمة.", "p": 20}, {"t": "tf", "s": 2, "q": "من شروط الرقابة الفعالة توافر الإمكانيات اللازمة.", "a": 0, "e": "نعم، ومعها معرفة من يراقب بفنيات العمل وفهم الجميع لدورها.", "p": 20}, {"t": "tf", "s": 3, "q": "دورة الرقابة تبدأ بقياس الأداء.", "a": 1, "e": "خطأ: تبدأ بتحديد المعايير ثم قياس الأداء.", "p": 20}, {"t": "tf", "s": 3, "q": "الرضا الوظيفي معيار كمي سهل القياس.", "a": 1, "e": "خطأ: من المعايير غير الكمية التي يصعب قياسها، ويقاس بالغياب وعدد الشكاوى.", "p": 20}, {"t": "tf", "s": 3, "q": "إذا تجاوز الأداء المعيار فالإجراء هو تصحيح الأداء.", "a": 1, "e": "خطأ: الإجراء تقدير الإنجاز؛ تصحيح الأداء يكون عند الأداء الأقل من المعيار.", "p": 20}, {"t": "tf", "s": 4, "q": "الملاحظة الشخصية من الأدوات المساعدة للرقابة.", "a": 0, "e": "نعم، ومعها الإدارة بالاستثناء والإدارة بالمعلومات والميزانيات التقديرية والنسب المالية والبيانات الإحصائية والمراجعة الداخلية.", "p": 21}, {"t": "tf", "s": 4, "q": "خاصية «الدقة» تعني أن المعلومات تصل عند الحاجة.", "a": 1, "e": "خطأ: الدقة معلومات كاملة وصحيحة، ووصول المعلومات عند الحاجة هو «التوقيت».", "p": 21}, {"t": "tf", "s": 5, "q": "مشاركة الموظفين في وضع النظام الرقابي تقلل مقاومتهم له.", "a": 0, "e": "نعم، والخلاصة: الموظف يقبل الرقابة أكثر عندما يراها عادلة ومعقولة وشارك في تصميمها.", "p": 21}, {"t": "mc", "s": 0, "q": "الرقابة هي:", "o": ["تقسيم الأعمال على الأفراد", "التأكد من تحقيق الأهداف بالكفاءة المطلوبة، وهي الوجه الآخر للتخطيط", "تحديد الأهداف ومسارات العمل"], "a": 1, "e": "الرقابة: التأكد من تحقيق الأهداف بالكفاءة المطلوبة، وهي الوجه الآخر للتخطيط.", "p": 19}, {"t": "mc", "s": 0, "q": "تعريف الرقابة: عملية توجه أنشطة المنظمة لتحقيق الأهداف والمعايير عن طريق:", "o": ["تحديد البدائل وتقييمها", "توزيع السلطات والمسؤوليات", "وضع معايير، ومقارنة الأداء الفعلي بها، ومعالجة المشكلات"], "a": 2, "e": "الرقابة: وضع معايير، ومقارنة الأداء الفعلي بها، ومعالجة المشكلات.", "p": 19}, {"t": "tf", "s": 0, "q": "الرقابة يمكن أن تكون بديلًا عن الإدارة الفاشلة.", "a": 1, "e": "خطأ: الرقابة لا تخدم إدارة فاشلة ولا تكون بديلًا عنها، وتفترض وجود تخطيط وتنظيم.", "p": 19}, {"t": "mc", "s": 0, "q": "الرقابة تفترض وجود:", "o": ["ميزانية كبيرة", "عدد كبير من العاملين", "تخطيط وتنظيم"], "a": 2, "e": "الرقابة تفترض وجود تخطيط وتنظيم.", "p": 19}, {"t": "mc", "s": 0, "q": "المفهوم الحديث للرقابة يقوم على:", "o": ["التفتيش المفاجئ", "تصيد الأخطاء ومعاقبة مرتكبيها", "السايبرنطيقا: الرقابة عن طريق الاتصالات الفعالة"], "a": 2, "e": "المفهوم الحديث يقوم على «السايبرنطيقا»: الرقابة عن طريق الاتصالات الفعالة.", "p": 19}, {"t": "mc", "s": 0, "q": "الرقابة القديمة هدفها:", "o": ["البحث عن أسباب الأخطاء ومنع تكرارها", "تشجيع المبادرة", "تصيد الأخطاء ومعاقبة مرتكبيها"], "a": 2, "e": "القديم: تصيد الأخطاء ومعاقبة مرتكبيها، ويولد الجمود والخوف من القرار.", "p": 19}, {"t": "mc", "s": 0, "q": "الرقابة الحديثة:", "o": ["تعتمد على التفتيش فقط", "تبحث عن أسباب الأخطاء ومنع تكرارها وتوجه العاملين وتشجع المبادرة", "تعاقب المخطئين وتولد الخوف"], "a": 1, "e": "الحديث: البحث عن أسباب الأخطاء ومنع تكرارها، ويوجه العاملين ويشجع المبادرة.", "p": 19}, {"t": "tf", "s": 0, "q": "الرقابة الحديثة هدفها معاقبة المخطئين.", "a": 1, "e": "خطأ: هذا مفهوم الرقابة القديمة؛ الحديثة تبحث عن الأسباب وتشجع المبادرة.", "p": 19}, {"t": "mc", "s": 0, "q": "من أدوات الرقابة الحديثة:", "o": ["تقارير الحاسب والاستبيانات الإلكترونية ومؤشرات الأداء للعمل من المنزل", "التفتيش اليدوي فقط", "المذكرات الورقية"], "a": 0, "e": "أدوات الرقابة الحديثة: تقارير الحاسب، والاستبيانات الإلكترونية، ومؤشرات الأداء للعمل من المنزل.", "p": 19}, {"t": "mc", "s": 1, "q": "مجالات الرقابة حسب العملية الإدارية تشمل الرقابة على:", "o": ["الأموال والآلات والوقت", "الأهداف والسياسات والإجراءات والموازنات والبرامج", "الإنتاج والتسويق والمالية"], "a": 1, "e": "حسب العملية الإدارية: الأهداف، السياسات، الإجراءات، الموازنات، البرامج.", "p": 19}, {"t": "mc", "s": 1, "q": "مجالات الرقابة حسب طبيعة النشاط تشمل:", "o": ["الإنتاج والتسويق والمالية والأفراد ورقابة شاملة", "الأهداف والسياسات", "الوقت والجودة"], "a": 0, "e": "حسب طبيعة النشاط: الإنتاج (كمية، مواعيد، جودة، تكلفة)، التسويق، المالية، الأفراد، رقابة شاملة.", "p": 19}, {"t": "mc", "s": 1, "q": "الرقابة على الإنتاج من حيث طبيعة النشاط تشمل:", "o": ["الكمية والمواعيد والجودة والتكلفة", "الأموال والآلات", "الأهداف والسياسات"], "a": 0, "e": "الإنتاج: كمية، مواعيد، جودة، تكلفة.", "p": 19}, {"t": "mc", "s": 1, "q": "مجالات الرقابة حسب استخدام الموارد:", "o": ["الأموال والموارد والآلات والجودة والوقت", "السياسات والإجراءات", "الإنتاج والتسويق والأفراد"], "a": 0, "e": "حسب استخدام الموارد: الأموال، الموارد والآلات، الجودة، الوقت.", "p": 19}, {"t": "mc", "s": 1, "q": "ارتباط الرقابة بالتخطيط:", "o": ["الرقابة تضع الأهداف والتخطيط يقيس", "التخطيط يضع الأهداف ← الرقابة تقيس التقدم ← التغذية العكسية تحسن الخطط", "لا ارتباط بينهما"], "a": 1, "e": "التخطيط يضع الأهداف، والرقابة تقيس التقدم، والتغذية العكسية تحسن الخطط.", "p": 19}, {"t": "mc", "s": 1, "q": "هدف الرقابة:", "o": ["تقليل الأجور", "تحفيز المرؤوسين نحو الأهداف وإعطاء المديرين معلومات عن جودة أداء المنظمة وأعضائها", "زيادة عدد العاملين"], "a": 1, "e": "الهدف: تحفيز المرؤوسين نحو الأهداف، وإعطاء المديرين معلومات عن جودة أداء المنظمة وأعضائها.", "p": 19}, {"t": "tf", "s": 1, "q": "من أهداف الرقابة إعطاء المديرين معلومات عن جودة أداء المنظمة وأعضائها.", "a": 0, "e": "نعم، مع تحفيز المرؤوسين نحو الأهداف.", "p": 19}, {"t": "mc", "s": 1, "q": "«الرقابة الوجه الآخر للتخطيط» تعني:", "o": ["أنها تسبق التخطيط", "أنها تقيس تحقيق ما خطط له وتغذيه بالتغذية العكسية", "أنها بديل عن التخطيط"], "a": 1, "e": "الرقابة تقيس التقدم نحو أهداف الخطة، والتغذية العكسية تحسن الخطط.", "p": 19}, {"t": "mc", "s": 2, "q": "الرقابة الداخلية:", "o": ["تقوم بها أجهزة مستقلة", "تتم داخل المنظمة وتقيس مطابقة المنفذ للمستهدف", "تقيس الالتزام بالقوانين فقط"], "a": 1, "e": "الداخلية: تتم داخل المنظمة، مطابقة المنفذ للمستهدف، بالتدرج الرئاسي أو أجهزة تفتيش متخصصة.", "p": 20}, {"t": "mc", "s": 2, "q": "الرقابة الخارجية:", "o": ["تقيس مطابقة المنفذ للمستهدف فقط", "تتم داخل المنظمة بالتدرج الرئاسي", "تقوم بها أجهزة مستقلة وتقيس مدى الالتزام بالقوانين واللوائح"], "a": 2, "e": "الخارجية: تقوم بها أجهزة مستقلة، ومدى الالتزام بالقوانين واللوائح، مثل الأجهزة الرقابية للدولة ووزارة المالية.", "p": 20}, {"t": "mc", "s": 2, "q": "مثال الأجهزة التي تقوم بالرقابة الخارجية:", "o": ["التدرج الرئاسي", "أجهزة التفتيش المتخصصة داخل المنظمة", "الأجهزة الرقابية للدولة ووزارة المالية"], "a": 2, "e": "الخارجية: مثل الأجهزة الرقابية للدولة ووزارة المالية.", "p": 20}, {"t": "tf", "s": 2, "q": "الرقابة الداخلية قد تتم بالتدرج الرئاسي أو بأجهزة تفتيش متخصصة.", "a": 0, "e": "نعم، هذا نص الملخص.", "p": 20}, {"t": "mc", "s": 2, "q": "من شروط الرقابة الفعالة على العمل:", "o": ["معرفة من يراقب بفنيات العمل، وفهم الجميع لدورها، وتوافر الإمكانيات", "سرية المعايير عن العاملين", "زيادة عدد المراقبين"], "a": 0, "e": "الشروط: معرفة من يراقب بفنيات العمل؛ فهم القائمين بالرقابة والخاضعين لها لدورها؛ توافر الإمكانيات اللازمة.", "p": 20}, {"t": "mc", "s": 3, "q": "دورة الرقابة هي:", "o": ["التصحيح ← القياس ← المعايير", "قياس الأداء ← تحديد المعايير ← التصحيح", "تحديد المعايير ← قياس الأداء ← المقارنة وتفسير النتائج ← اتخاذ الإجراء التصحيحي"], "a": 2, "e": "دورة الرقابة: تحديد المعايير، قياس الأداء، المقارنة وتفسير النتائج، اتخاذ الإجراء التصحيحي.", "p": 20}, {"t": "mc", "s": 3, "q": "أول مراحل الرقابة:", "o": ["تحديد المعايير", "قياس الأداء", "اتخاذ الإجراء التصحيحي"], "a": 0, "e": "الدورة تبدأ بتحديد المعايير.", "p": 20}, {"t": "mc", "s": 3, "q": "الرقابة تقيس الرضا الوظيفي (معيار غير كمي) بـ:", "o": ["تكلفة العمالة", "حجم المبيعات", "الغياب وعدد الشكاوى"], "a": 2, "e": "إنجازات كمية (الإنتاج السنوي)، وغير كمية يصعب قياسها (الرضا الوظيفي: يقاس بالغياب وعدد الشكاوى).", "p": 20}, {"t": "mc", "s": 3, "q": "المعيار المالي مثاله:", "o": ["كمية الإنتاج", "مدة أداء الوظيفة", "تكلفة المبيعات أو المواد أو العمالة"], "a": 2, "e": "مالي: تكلفة المبيعات أو المواد أو العمالة.", "p": 20}, {"t": "mc", "s": 3, "q": "المعيار الطبيعي مثاله:", "o": ["كمية الإنتاج أو المبيعات", "تكلفة المواد", "مدة أداء الوظيفة"], "a": 0, "e": "طبيعي: كمية الإنتاج أو المبيعات.", "p": 20}, {"t": "mc", "s": 3, "q": "معيار «مدة أداء الوظيفة» هو معيار:", "o": ["طبيعي", "زمني", "مالي"], "a": 1, "e": "زمني: مدة أداء الوظيفة.", "p": 20}, {"t": "mc", "s": 3, "q": "معيار «السلوك المهني» هو معيار:", "o": ["طبيعي", "غير ملموس", "مالي"], "a": 1, "e": "غير ملموس: السلوك المهني.", "p": 20}, {"t": "tf", "s": 3, "q": "من أنواع المعايير في الرقابة: المالي والطبيعي والزمني وغير الملموس.", "a": 0, "e": "نعم، هذه الأنواع الأربعة في الملخص.", "p": 20}, {"t": "mc", "s": 3, "q": "القياس والمقارنة في الرقابة يحددان:", "o": ["الانحرافات السلبية أو الإيجابية", "الأرباح المستقبلية", "عدد العاملين"], "a": 0, "e": "يحدد الانحرافات السلبية أو الإيجابية، ويركز التفسير على الانحرافات الاستثنائية خارج المسموح.", "p": 20}, {"t": "mc", "s": 3, "q": "أسباب الانحرافات في الرقابة:", "o": ["خطأ في الخطة، أو التنفيذ، أو المعيار", "خطأ في التدريب فقط", "أسباب خارجة عن المنظمة دائمًا"], "a": 0, "e": "أسبابها: خطأ في الخطة، أو التنفيذ، أو المعيار.", "p": 20}, {"t": "mc", "s": 3, "q": "إذا كان الأداء أقل من المعيار فالإجراء:", "o": ["تصحيح الأداء", "تقدير الإنجاز", "تغيير المعيار"], "a": 0, "e": "الأداء أقل من المعيار ← تصحيح الأداء.", "p": 20}, {"t": "mc", "s": 3, "q": "إذا بلغ الأداء المعيار أو تجاوزه فالإجراء:", "o": ["تقدير الإنجاز (إشادة، زيادة، ترقية)", "تغيير المعيار", "تصحيح الأداء"], "a": 0, "e": "تقدير الإنجاز: إشادة، زيادة، ترقية.", "p": 20}, {"t": "mc", "s": 3, "q": "إذا كان المعيار غير واقعي أو تغيرت الظروف فالإجراء:", "o": ["تغيير المعيار", "تصحيح الأداء", "تقدير الإنجاز"], "a": 0, "e": "تجاوزه أو الإخفاق باستمرار لأنه غير واقعي أو تغيرت الظروف ← تغيير المعيار.", "p": 20}, {"t": "tf", "s": 3, "q": "من الإجراءات التصحيحية في الرقابة: تصحيح الأداء وتقدير الإنجاز وتغيير المعيار.", "a": 0, "e": "نعم، وهذه الإجراءات الثلاثة مرتبطة بحالة الأداء.", "p": 20}, {"t": "mc", "s": 4, "q": "من الأدوات المساعدة في الرقابة:", "o": ["الإدارة بالاستثناء والإدارة بالمعلومات والميزانيات التقديرية والنسب المالية والبيانات الإحصائية والمراجعة الداخلية والملاحظة الشخصية", "التحفيز والقيادة", "التخطيط الاستراتيجي والتنظيم"], "a": 0, "e": "الأدوات: الإدارة بالاستثناء، الإدارة بالمعلومات، الميزانيات التقديرية، النسب المالية، البيانات الإحصائية، المراجعة الداخلية، الملاحظة الشخصية.", "p": 21}, {"t": "mc", "s": 4, "q": "عدد الأدوات المساعدة للرقابة في الملخص:", "o": ["خمس أدوات", "تسع أدوات", "سبع أدوات"], "a": 2, "e": "سبع أدوات كما في القائمة.", "p": 21}, {"t": "tf", "s": 4, "q": "المراجعة الداخلية من الأدوات المساعدة للرقابة.", "a": 0, "e": "نعم، ومعها الملاحظة الشخصية والإدارة بالاستثناء.", "p": 21}, {"t": "mc", "s": 4, "q": "خاصية «التكامل» في الرقابة الفعالة تعني:", "o": ["معلومات كاملة وصحيحة", "تتكيف مع تغير المنظمة والبيئة", "تراعي الخطط التنظيمية"], "a": 2, "e": "التكامل: تراعي الخطط التنظيمية.", "p": 21}, {"t": "mc", "s": 4, "q": "خاصية «المرونة» تعني:", "o": ["معلومات مفصلة يمكن التحقق منها", "المعلومات عند الحاجة", "تتكيف مع تغير المنظمة والبيئة"], "a": 2, "e": "المرونة: تتكيف مع تغير المنظمة والبيئة.", "p": 21}, {"t": "mc", "s": 4, "q": "خاصية «الدقة» تعني:", "o": ["المعلومات عند الحاجة", "معلومات كاملة وصحيحة", "تراعي الخطط التنظيمية"], "a": 1, "e": "الدقة: معلومات كاملة وصحيحة.", "p": 21}, {"t": "mc", "s": 4, "q": "خاصية «التوقيت» تعني:", "o": ["التكيف مع البيئة", "معلومات يمكن التحقق منها", "المعلومات عند الحاجة"], "a": 2, "e": "التوقيت: المعلومات عند الحاجة.", "p": 21}, {"t": "mc", "s": 4, "q": "خاصية «الموضوعية» تعني:", "o": ["معلومات مفصلة يمكن التحقق منها", "المعلومات عند الحاجة", "تراعي الخطط التنظيمية"], "a": 0, "e": "الموضوعية: معلومات مفصلة يمكن التحقق منها.", "p": 21}, {"t": "tf", "s": 4, "q": "خصائص الرقابة الفعالة خمس: التكامل والمرونة والدقة والتوقيت والموضوعية.", "a": 0, "e": "نعم، وتعتمد أيضًا على أسلوب المدير المناسب لثقافة المنظمة وارتباطها القوي بالتخطيط.", "p": 21}, {"t": "mc", "s": 5, "q": "سبب مقاومة الرقابة «الرقابة المفرطة» مثاله:", "o": ["تقييد استقلالية الموظف", "الاهتمام بالمبيعات وإهمال بقية العمل", "إنفاق باقي الميزانية حتى لا تُخفض"], "a": 0, "e": "الرقابة المفرطة: تقييد استقلالية الموظف.", "p": 21}, {"t": "mc", "s": 5, "q": "سبب مقاومة الرقابة «التركيز غير المناسب» مثاله:", "o": ["تقييد استقلالية الموظف", "الاهتمام بالمبيعات وإهمال بقية العمل", "كشف أداء كل مدير وقسم"], "a": 1, "e": "التركيز غير المناسب: الاهتمام بالمبيعات وإهمال بقية العمل.", "p": 21}, {"t": "mc", "s": 5, "q": "سبب مقاومة الرقابة «مكافأة عدم الكفاءة» مثاله:", "o": ["تقييد استقلالية الموظف", "الاهتمام بالمبيعات فقط", "إنفاق باقي الميزانية حتى لا تُخفض"], "a": 2, "e": "مكافأة عدم الكفاءة: إنفاق باقي الميزانية حتى لا تُخفض.", "p": 21}, {"t": "mc", "s": 5, "q": "سبب مقاومة الرقابة «المساءلة» معناه:", "o": ["النظام يكشف أداء كل مدير وقسم", "إهمال بقية العمل", "تقييد استقلالية الموظف"], "a": 0, "e": "المساءلة: النظام يكشف أداء كل مدير وقسم.", "p": 21}, {"t": "tf", "s": 5, "q": "من أسباب مقاومة الرقابة: الرقابة المفرطة والتركيز غير المناسب ومكافأة عدم الكفاءة والمساءلة.", "a": 0, "e": "نعم، هذه الأسباب الأربعة في الملخص.", "p": 21}, {"t": "mc", "s": 5, "q": "من طرق التغلب على مقاومة الرقابة:", "o": ["إخفاء المعايير عن الموظفين", "تصميم نظام رقابي جيد، ومشاركة الموظفين في وضعه، والإدارة بالأهداف، وضوابط وتوازنات", "زيادة الرقابة المفرطة"], "a": 1, "e": "الطرق: تصميم نظام رقابي جيد؛ مشاركة الموظفين في وضعه واقتراح تعديله؛ الإدارة بالأهداف (MBO)؛ ضوابط وتوازنات لفحص التناقضات وتعديلها.", "p": 21}, {"t": "mc", "s": 5, "q": "الإدارة بالأهداف (MBO) في مواجهة مقاومة الرقابة تعني:", "o": ["يحدد المدير الأهداف وحده", "تُلغى المكافآت", "يحدد المدير والمرؤوس الأهداف والمكافآت معًا"], "a": 2, "e": "MBO: يحدد المدير والمرؤوس الأهداف والمكافآت معًا.", "p": 21}, {"t": "mc", "s": 5, "q": "خلاصة مقاومة الرقابة:", "o": ["الموظف يقبل الرقابة أكثر عندما يراها عادلة ومعقولة وشارك في تصميمها", "الموظف يقبل الرقابة الأكثر صرامة", "الرقابة لا تُقبل أبدًا"], "a": 0, "e": "الخلاصة: الموظف يقبل الرقابة أكثر عندما يراها عادلة ومعقولة وشارك في تصميمها.", "p": 21}, {"t": "tf", "s": 5, "q": "عدد طرق التغلب على مقاومة الرقابة في الملخص أربع.", "a": 0, "e": "نعم: تصميم جيد، مشاركة، إدارة بالأهداف، ضوابط وتوازنات.", "p": 21}, {"t": "mc", "s": 3, "q": "إذا جاءت المبيعات أقل من الخطة، فأول ما يفعله المدير كما في مواقف الملخص:", "o": ["يحلل السبب: الخطة أم التنفيذ أم المعيار", "يعاقب فريق البيع", "يغيّر المعيار فورًا"], "a": 0, "e": "موقف: المبيعات أقل من الخطة ← حلل السبب: الخطة أم التنفيذ أم المعيار.", "p": 24}]}]};
+</script>
+<script>
+(function(){
+  "use strict";
+  var S = window.SUBJECT;
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
+  function el(id){ return document.getElementById(id); }
+  var $ = function(sel, root){ return (root||document).querySelector(sel); };
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = "idara_theme_v2";
+  function setTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+  }
+  (function initTheme(){
+    var saved = null;
+    try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+    if(saved){ setTheme(saved); return; }
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setTheme(dark ? "dark" : "light");
+  })();
+  el("themeBtn").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    setTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  /* ---------- best scores ---------- */
+  var KEY = "idara_best_v2";
+  function loadBest(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } }
+  function saveBest(k, pct){
+    var s = loadBest();
+    if(s[k]==null || pct > s[k]) s[k] = pct;
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+  }
+
+  var run = null;
+
+  function show(which){
+    ["home","exam","result"].forEach(function(k){ el(k).classList.toggle("on", k===which); });
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- mixing: TF and MCQ interleaved ---------- */
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function isTF(ref){ return S.chapters[ref.c].questions[ref.qi].t === "tf"; }
+  function mix(refs){
+    var tf=[], mc=[];
+    refs.forEach(function(r){ (isTF(r)?tf:mc).push(r); });
+    shuffle(tf); shuffle(mc);
+    var N = tf.length + mc.length;
+    if(!tf.length) return mc;
+    if(!mc.length) return tf;
+    var used = new Array(N), slots = 0, out = new Array(N);
+    for(var i=0;i<N;i++) used[i] = false;
+    for(var j=0;j<tf.length;j++){
+      var base = Math.round((j+0.5)*N/tf.length - 0.5);
+      var p = Math.max(0, Math.min(N-1, base + (Math.floor(Math.random()*3)-1)));
+      var guard = 0;
+      while(used[p] && guard < N){ p = (p+1) % N; guard++; }
+      used[p] = true; slots++;
+    }
+    var ti=0, mi=0;
+    for(var k=0;k<N;k++){ out[k] = used[k] ? tf[ti++] : mc[mi++]; }
+    return out;
+  }
+  function allRefs(ci){
+    var out = [];
+    S.chapters.forEach(function(ch, c){
+      if(ci!=null && c!==ci) return;
+      ch.questions.forEach(function(_, qi){ out.push({c:c, qi:qi}); });
+    });
+    return out;
+  }
+
+  /* ---------- home ---------- */
+  function renderHome(){
+    var best = loadBest();
+    el("chipQ").textContent = ar(S.chapters.reduce(function(n,ch){ return n + ch.questions.length; }, 0)) + " سؤال";
+
+    var box = el("chapters");
+    box.innerHTML = "";
+    S.chapters.forEach(function(ch, ci){
+      var b = document.createElement("button");
+      b.className = "chap";
+      b.style.animationDelay = (ci*0.05 + 0.05) + "s";
+      var meta = ar(ch.questions.length) + " سؤال · " + ar(ch.sections.length) + " أقسام";
+      if(best["c"+ch.id]!=null) meta += ' · <b>أفضل ' + ar(best["c"+ch.id]) + "٪</b>";
+      b.innerHTML =
+        '<span class="num">' + ar(ci+1) + '</span>' +
+        '<span class="body"><span class="t"></span><span class="m">' + meta + '</span></span>' +
+        '<span class="go"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>';
+      b.querySelector(".t").textContent = ch.name;
+      b.addEventListener("click", function(){ startChapter(ci); });
+      box.appendChild(b);
+    });
+
+    var n = S.chapters.reduce(function(a,ch){ return a + ch.questions.length; }, 0);
+    var bestAll = best["all"];
+    el("allSub").textContent = ar(n) + " سؤال من الستة فصول" + (bestAll!=null ? " · أفضل نتيجة " + ar(bestAll) + "٪" : "");
+  }
+
+  function startChapter(ci){
+    var list = mix(allRefs(ci));
+    startExam(list, S.chapters[ci].name, "c"+S.chapters[ci].id, "one", ci);
+  }
+  function startAll(){
+    startExam(mix(allRefs(null)), "امتحان شامل — الستة فصول", "all", "all", null);
+  }
+  function startExam(list, title, key, mode, ci){
+    run = { list:list, i:0, picks:{}, title:title, key:key, mode:mode, ci:ci, wrong:[] };
+    el("examTitle").textContent = title;
+    el("counter").textContent = "";
+    el("pbar").style.width = "0%";
+    renderQ();
+    show("exam");
+  }
+
+  /* ---------- exam ---------- */
+  function renderQ(){
+    var ref = run.list[run.i];
+    var ch = S.chapters[ref.c], q = ch.questions[ref.qi];
+    var isTFq = q.t === "tf";
+    var total = run.list.length;
+
+    el("counter").textContent = ar(run.i+1) + " من " + ar(total);
+    el("pbar").style.width = (run.i/total*100) + "%";
+
+    var tag = el("tag");
+    tag.className = "tag" + (isTFq ? "" : " mc");
+    tag.innerHTML = isTFq
+      ? '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>صح أو خطأ</span>'
+      : '<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>اختيار من متعدد</span>';
+
+    var qc = el("qchap");
+    qc.textContent = run.mode === "all" ? ch.name : "";
+    el("qtext").textContent = q.q;
+
+    var opts = el("opts");
+    opts.innerHTML = "";
+    var labels = ["أ","ب","ج","د"];
+    var count = isTFq ? 2 : q.o.length;
+    for(var i=0;i<count;i++){
+      (function(oi){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt" + (isTFq ? " tf" : "");
+        b.innerHTML = (isTFq ? "" : '<span class="k">' + labels[oi] + '</span>') +
+          '<span class="txt"></span>' +
+          '<span class="mark"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>';
+        b.querySelector(".txt").textContent = isTFq ? (oi===0 ? "صح" : "خطأ") : q.o[oi];
+        b.addEventListener("click", function(){ answer(oi); });
+        opts.appendChild(b);
+      })(i);
+    }
+
+    var fb = el("fb");
+    fb.className = "fb";
+    el("fbHead").innerHTML = "";
+    el("fbExp").textContent = "";
+    el("fbPg").textContent = "";
+    el("btnNext").hidden = true;
+    el("nextLabel").textContent = (run.i === total-1) ? "شوف النتيجة" : "السؤال التالي";
+
+    var card = el("qcard");
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "";
+  }
+
+  function answer(pick){
+    var ref = run.list[run.i];
+    var q = S.chapters[ref.c].questions[ref.qi];
+    if(run.picks.hasOwnProperty(run.i)) return;
+    run.picks[run.i] = pick;
+    var correct = (pick === q.a);
+
+    var btns = el("opts").children;
+    for(var i=0;i<btns.length;i++){
+      btns[i].disabled = true;
+      if(i === q.a) btns[i].classList.add("correct");
+      else if(i === pick){
+        btns[i].classList.add("wrong");
+        var mp = btns[i].querySelector(".mark path");
+        if(mp) mp.setAttribute("d", "M18 6L6 18M6 6l12 12");
+      }
+      else btns[i].classList.add("dim");
+    }
+
+    var fb = el("fb");
+    fb.className = "fb on " + (correct ? "good" : "bad");
+    var head = el("fbHead");
+    head.innerHTML = correct
+      ? '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span></span>'
+      : '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg><span></span>';
+    var sp = head.querySelector("span");
+    if(correct){
+      sp.textContent = "إجابة صحيحة";
+    } else {
+      var lbl = document.createElement("b");
+      lbl.textContent = "الإجابة الصح: ";
+      sp.appendChild(lbl);
+      sp.appendChild(document.createTextNode(q.t === "tf" ? (q.a === 0 ? "صح" : "خطأ") : q.o[q.a]));
+    }
+    el("fbExp").textContent = q.e;
+    el("fbPg").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg><span></span>';
+    el("fbPg").querySelector("span").textContent = "ص " + ar(q.p);
+
+    el("btnNext").hidden = false;
+    el("pbar").style.width = ((run.i+1)/run.list.length*100) + "%";
+  }
+
+  el("btnNext").addEventListener("click", function(){
+    if(run.i === run.list.length-1){ finish(); }
+    else { run.i++; renderQ(); window.scrollTo(0,0); }
+  });
+
+  /* ---------- result ---------- */
+  function animateNumber(node, to, suffix){
+    var start = performance.now(), dur = 900;
+    function step(now){
+      var p = Math.min(1, (now-start)/dur);
+      var eased = 1 - Math.pow(1-p, 3);
+      node.textContent = ar(Math.round(to*eased)) + (suffix||"");
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function finish(){
+    var right = 0;
+    run.wrong = [];
+    run.list.forEach(function(ref, i){
+      var q = S.chapters[ref.c].questions[ref.qi];
+      if(run.picks[i] === q.a) right++;
+      else run.wrong.push(ref);
+    });
+    var total = run.list.length;
+    var pct = Math.round(right/total*100);
+
+    /* ring + number */
+    var arc = el("ringArc");
+    var color = pct>=80 ? ["#12a184","#0b6b57"] : (pct>=60 ? ["#e0b25f","#c08a2e"] : ["#f0777f","#cf3f4c"]);
+    var g = arc.ownerSVGElement.querySelector("#grad stop");
+    var g2 = arc.ownerSVGElement.querySelectorAll("#grad stop")[1];
+    if(g) g.setAttribute("stop-color", color[0]);
+    if(g2) g2.setAttribute("stop-color", color[1]);
+    arc.style.strokeDashoffset = "439.8";
+    var pctNode = el("pct");
+    pctNode.textContent = ar(0) + "٪";
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ arc.style.strokeDashoffset = String(439.8*(1-pct/100)); });
+    });
+    animateNumber(pctNode, pct, "٪");
+
+    var badge = el("resBadge");
+    var lvl = pct>=80 ? "hi" : (pct>=60 ? "mid" : "lo");
+    badge.innerHTML = '<span class="badge ' + lvl + '"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span></span></span>';
+    badge.querySelector("span span").textContent = pct>=85 ? "مستوى ثابت" : (pct>=70 ? "كويس" : (pct>=50 ? "محتاج مراجعة" : "محتاج مذاكرة"));
+
+    el("resExam").textContent = run.title;
+    el("resTitle").textContent = ar(right) + " من " + ar(total) + " صح";
+    el("resSub").textContent = pct>=85 ? "ممتاز، المادة دي ثابتة. جرّب الشامل لو لسه مجربتهوش." :
+      pct>=70 ? "كويس. راجع الفصول الضعيفة تحت ورجّع الأسئلة الغلط." :
+      pct>=50 ? "نص الطريق. الفصول الضعيفة محتاجة قراءة تانية." :
+      "محتاج مذاكرة تانية من الأول، وبعدها ارجع للامتحان.";
+
+    /* breakdown */
+    var box = el("brows");
+    box.innerHTML = "";
+    if(run.mode === "all"){
+      el("secHead").textContent = "النتيجة في كل فصل";
+      S.chapters.forEach(function(ch, ci){
+        var t=0, c=0;
+        run.list.forEach(function(ref, i){
+          if(ref.c!==ci) return;
+          t++;
+          if(run.picks[i]===ch.questions[ref.qi].a) c++;
+        });
+        if(t) addRow(box, ch.name, c, t, false);
+      });
+      addRow(box, "الإجمالي", right, total, true);
+    } else {
+      el("secHead").textContent = "النتيجة في كل قسم";
+      var ch = S.chapters[run.ci];
+      var per = {};
+      run.list.forEach(function(ref, i){
+        var q = ch.questions[ref.qi];
+        if(!per[q.s]) per[q.s] = {t:0,c:0};
+        per[q.s].t++;
+        if(run.picks[i]===q.a) per[q.s].c++;
+      });
+      ch.sections.forEach(function(nm, si){
+        var d = per[si];
+        if(d) addRow(box, nm, d.c, d.t, false);
+      });
+    }
+
+    saveBest(run.key, pct);
+    el("btnWrong").hidden = run.wrong.length === 0;
+    el("wrongLabel").textContent = "أعد الأسئلة اللي غلطت فيها (" + ar(run.wrong.length) + ")";
+    show("result");
+    window.scrollTo(0,0);
+  }
+
+  function addRow(box, name, c, t, strong){
+    var p = Math.round(c/t*100);
+    var cls = p>=80 ? "" : (p>=50 ? " low" : " bad");
+    var row = document.createElement("div");
+    row.className = "brow" + cls + (strong ? " total" : "");
+    row.innerHTML = '<div class="top"><span class="nm"></span><span class="sc">' + ar(c) + " من " + ar(t) +
+      '</span></div><div class="track"><i></i></div>';
+    row.querySelector(".nm").textContent = name;
+    box.appendChild(row);
+    var bar = row.querySelector(".track i");
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ bar.style.width = p + "%"; });
+    });
+  }
+
+  /* ---------- actions ---------- */
+  el("btnAll").addEventListener("click", startAll);
+  el("btnWrong").addEventListener("click", function(){
+    if(!run || !run.wrong.length) return;
+    startExam(mix(run.wrong.slice()), run.title + " · الغلط", run.key, run.mode, run.ci);
+  });
+  el("btnAgain").addEventListener("click", function(){
+    if(run.mode === "all") startAll();
+    else startChapter(run.ci);
+  });
+  el("btnHome").addEventListener("click", function(){ renderHome(); show("home"); });
+  el("btnBack").addEventListener("click", function(){ renderHome(); show("home"); });
+  el("btnQuit").addEventListener("click", function(){ renderHome(); show("home"); });
+
+  renderHome();
+})();
+
+</script>
+</body>
+</html>
